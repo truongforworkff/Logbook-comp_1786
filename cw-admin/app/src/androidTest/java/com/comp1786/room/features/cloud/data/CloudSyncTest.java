@@ -30,6 +30,8 @@ public class CloudSyncTest {
         FirebaseFirestore cloud = FirebaseFirestore.getInstance(app);
         cloud.setFirestoreSettings(new FirebaseFirestoreSettings.Builder().setPersistenceEnabled(false).build());
         cloud.useEmulator("10.0.2.2", 8086);
+        com.google.firebase.auth.FirebaseAuth auth = com.google.firebase.auth.FirebaseAuth.getInstance(app);
+        auth.useEmulator("10.0.2.2", 9099);
         EventDatabase db = Room.inMemoryDatabaseBuilder(context, EventDatabase.class)
                 .addCallback(SyncSchema.CALLBACK).build();
         EventDatabase restored = Room.inMemoryDatabaseBuilder(context, EventDatabase.class)
@@ -37,6 +39,8 @@ public class CloudSyncTest {
         try {
             String writeKey = String.join("", Collections.nCopies(64, "1"));
             resetEmulator();
+            var login = await(auth.createUserWithEmailAndPassword("admin-" + UUID.randomUUID() + "@eventa.test", "emulator-password"));
+            ownerRequest("PATCH", "/users/" + login.getUser().getUid(), "{\"fields\":{\"name\":{\"stringValue\":\"Admin\"},\"role\":{\"stringValue\":\"admin\"}}}");
             DocumentReference target = cloud.document("catalogues/main");
             CloudSnapshot empty = CloudSnapshot.read(db);
             try {

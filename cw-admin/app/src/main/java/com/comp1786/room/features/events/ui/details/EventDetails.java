@@ -28,6 +28,8 @@ public final class EventDetails {
     public void show(Event event) {
         EventDetailsScreenBinding page = EventDetailsScreenBinding.inflate(activity.getLayoutInflater());
         bindDetails(page, event);
+        page.groupAction.setOnClickListener(view -> activity.startActivity(new android.content.Intent(activity,
+                com.comp1786.room.features.chat.ui.GroupSettingsActivity.class).putExtra("eventId", event.publicId).putExtra("name", event.name)));
         bindContacts(page, event);
         AlertDialog dialog = new AlertDialog.Builder(activity).setView(page.getRoot()).create();
         page.editAction.setOnClickListener(view -> {

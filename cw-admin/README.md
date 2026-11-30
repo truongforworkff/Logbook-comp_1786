@@ -1,5 +1,6 @@
 # Eventa Admin — COMP1786, mục A–E
 
+> Update 01/12/2026: authentication, role assignment and chat are described in [COMMUNICATION.md](../COMMUNICATION.md). Previous no-auth verification notes below describe the earlier version.
 Ứng dụng Android native Java + XML Views, palette trắng ấm/hồng dịu theo bản thiết kế Eventa. Đây là project coursework riêng; các bài trong logbook vẫn được giữ.
 
 ## Đọc và sửa mã
@@ -45,7 +46,7 @@ Project dùng applicationId com.comp1786.eventa.admin và database riêng trong 
 
 ## Phạm vi
 
-App quản trị hiện triển khai A–D: event, session, liên kết và tìm kiếm. Có bổ sung chủ đề/ảnh bìa tùy chọn. Cloud E đồng bộ toàn bộ/thay đổi và thử lại khi có mạng; không có tài khoản hoặc đăng nhập; app người tham dự G/H nằm riêng trong cw-user và đọc Cloud. Có mã test không đồng nghĩa mọi kiểm tra đã chạy: xem kết quả GitHub Actions và chạy instrumentation trên thiết bị trước khi khai hoàn thành coursework.
+App quản trị hiện triển khai A–D: event, session, liên kết và tìm kiếm. Có bổ sung chủ đề/ảnh bìa tùy chọn. Cloud E đồng bộ toàn bộ/thay đổi và thử lại khi có mạng; bắt buộc đăng nhập Admin; app người tham dự G/H nằm riêng trong cw-user và đọc Cloud. Có mã test không đồng nghĩa mọi kiểm tra đã chạy: xem kết quả GitHub Actions và chạy instrumentation trên thiết bị trước khi khai hoàn thành coursework.
 
 ## Nguồn và cách dùng
 
@@ -65,7 +66,7 @@ Database v4 nâng cấp giữ nguyên event/session. Dữ liệu cũ mặc đị
 
 ## Firebase Spark
 
-Đã cấu hình project eventa-coursework-fpt, SDK Firestore và Google Services plugin. SQLite vẫn là nguồn dữ liệu. Tab Đồng bộ có nút **Tải danh mục từ Firebase** và **Gửi thay đổi lên Firebase**. Cài mới với SQLite trống sẽ tự tải danh mục khi có mạng, kể cả khi chưa cấu hình khóa gửi. Bản Admin dùng cấu hình kết nối riêng trong sync.properties hoặc EVENTA_SYNC_WRITE_KEY; cấu hình không đưa lên Git. Không dùng Firebase Authentication, đăng nhập ngầm hoặc vai trò tài khoản. WorkManager ghi nhận/sửa/xóa và gửi lại khi có mạng. Migration v5 giữ dữ liệu và ID yêu thích cũ. Xem [thiết lập và kiểm tra kết nối](../cloud/firebase/README.md).
+Đã cấu hình project eventa-coursework-fpt, SDK Firestore và Google Services plugin. SQLite vẫn là nguồn dữ liệu. Tab Đồng bộ có nút **Tải danh mục từ Firebase** và **Gửi thay đổi lên Firebase**. Cài mới với SQLite trống sẽ tự tải danh mục khi có mạng, kể cả khi chưa cấu hình khóa gửi. Bản Admin dùng cấu hình kết nối riêng trong sync.properties hoặc EVENTA_SYNC_WRITE_KEY; cấu hình không đưa lên Git. Bản 01/12/2026 dùng Firebase Authentication và role admin; không đăng nhập ngầm. WorkManager ghi nhận/sửa/xóa và gửi lại khi có mạng. Migration v5 giữ dữ liệu và ID yêu thích cũ. Xem [thiết lập và kiểm tra kết nối](../cloud/firebase/README.md).
 
 ### Đồng bộ tự động
 

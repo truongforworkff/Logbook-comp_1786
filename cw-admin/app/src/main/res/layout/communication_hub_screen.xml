@@ -1,0 +1,10 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="20dp">
+    <Button android:id="@+id/back" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/back_events" />
+    <Button android:id="@+id/inbox" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/private_inbox" />
+    <Button android:id="@+id/accounts" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/account_roles" />
+    <Button android:id="@+id/groups" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/event_groups" />
+    <Button android:id="@+id/notifications" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/enable_notifications" />
+    <Button android:id="@+id/signOut" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/account_sign_out" />
+    <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" />
+    <ListView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+</LinearLayout>

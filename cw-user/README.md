@@ -1,5 +1,6 @@
 # Eventa Explore — G/H bằng Dart và Flutter
 
+> Update 01/12/2026: authentication, role assignment and chat are described in [COMMUNICATION.md](../COMMUNICATION.md). Previous no-auth verification notes below describe the earlier version.
 Project đang dùng **Flutter 3.47.4 / Dart 3.13**, giao diện Flutter widgets theo bản HTML trong design/. Phần MAUI đã được thay; mã cũ còn trong lịch sử Git. App quản trị Java trong cw-admin giữ nguyên.
 
 ## Chức năng

@@ -1,0 +1,15 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+        <Button android:id="@+id/back" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/back_events" />
+        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="22sp" />
+        <CheckBox android:id="@+id/enabled" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/group_enabled" />
+        <EditText android:id="@+id/managers" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:hint="@string/group_managers" android:inputType="textMultiLine" />
+        <Button android:id="@+id/save" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/group_save" />
+        <Button android:id="@+id/createLink" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/group_rotate_link" />
+        <TextView android:id="@+id/link" android:layout_width="match_parent" android:layout_height="wrap_content" android:textIsSelectable="true" />
+        <ImageView android:id="@+id/qr" android:layout_width="240dp" android:layout_height="240dp" android:layout_gravity="center_horizontal" android:contentDescription="@string/group_qr" />
+        <Button android:id="@+id/share" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/group_share" />
+        <Button android:id="@+id/chat" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/event_groups" />
+        <TextView android:id="@+id/error" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" />
+    </LinearLayout>
+</ScrollView>

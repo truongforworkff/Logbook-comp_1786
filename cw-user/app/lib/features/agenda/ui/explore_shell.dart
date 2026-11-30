@@ -4,6 +4,8 @@ import '../logic/agenda_controller.dart';
 import '../../../shared/ui/app_theme.dart';
 import '../../../shared/ui/app_widgets.dart';
 import 'browse_page.dart';
+import '../../account/ui/account_page.dart';
+import '../../chat/ui/group_access_page.dart';
 import '../../schedule/ui/my_schedule_page.dart';
 
 class ExploreShell extends StatefulWidget {
@@ -42,6 +44,32 @@ class _ExploreShellState extends State<ExploreShell> {
           child: PageFrame(
             child: Column(
               children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton.icon(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              GroupAccessPage(controller: controller),
+                        ),
+                      ),
+                      icon: const Icon(Icons.groups_outlined),
+                      label: const Text('Join group'),
+                    ),
+                    IconButton(
+                      tooltip: 'Account / chat with Admin',
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => const AccountPage(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.account_circle_outlined),
+                    ),
+                  ],
+                ),
                 BrandHeader(
                   fromCache: controller.fromCache,
                   onRefresh: controller.loading ? null : controller.load,

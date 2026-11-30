@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
 
 import 'app.dart';
+import 'features/account/data/account_session.dart';
 import 'shared/data/firebase_options.dart';
 import 'features/agenda/logic/agenda_controller.dart';
 
@@ -21,6 +22,7 @@ Future<void> main() async {
   final options = DefaultFirebaseOptions.currentPlatform;
   if (options != null) {
     await Firebase.initializeApp(options: options);
+    AccountSession.start();
     FirebaseFirestore.instance.settings = const Settings(
       persistenceEnabled: true,
     );

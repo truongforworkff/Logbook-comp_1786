@@ -8,6 +8,7 @@ import '../../../shared/ui/app_widgets.dart';
 import '../../../shared/ui/event_labels.dart';
 import 'session_details_page.dart';
 import 'event_cover.dart';
+import '../../chat/ui/group_access_page.dart';
 import 'unavailable_page.dart';
 
 class EventDetailsPage extends StatelessWidget {
@@ -50,6 +51,19 @@ class EventDetailsPage extends StatelessWidget {
           ),
           titleSpacing: 0,
           actions: [
+            IconButton(
+              tooltip: 'Event group',
+              icon: const Icon(Icons.forum_outlined),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => GroupAccessPage(
+                    eventId: event.id,
+                    controller: controller,
+                  ),
+                ),
+              ),
+            ),
             FavouriteButton(
               controller: controller,
               eventId: event.id,

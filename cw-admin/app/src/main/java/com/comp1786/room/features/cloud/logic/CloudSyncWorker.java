@@ -61,7 +61,7 @@ public final class CloudSyncWorker extends Worker {
         if (error instanceof FirebaseFirestoreException) {
             FirebaseFirestoreException problem = (FirebaseFirestoreException) error;
             if (problem.getCode() == FirebaseFirestoreException.Code.PERMISSION_DENIED)
-                return "Could not upload changes. Update the cloud configuration for this admin app.";
+                return "Could not upload changes. Sign in as Admin and check the cloud configuration.";
             if ("LOCAL_BEHIND".equals(problem.getMessage()))
                 return "Firebase has a different revision. Your local changes have been kept for review.";
             if ("SOURCE_MISMATCH".equals(problem.getMessage()))

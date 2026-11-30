@@ -16,7 +16,7 @@ public final class CloudSync {
     private CloudSync() {}
 
     public static synchronized void start(Context context) {
-        if (started) return;
+        if (started) { enqueue(context); return; }
         started = true;
         Context app = context.getApplicationContext();
         EventDatabase.get(app).getInvalidationTracker().addObserver(

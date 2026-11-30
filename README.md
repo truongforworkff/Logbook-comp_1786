@@ -1,5 +1,6 @@
 # COMP1786 — Eventa
 
+> Update 01/12/2026: authentication, role assignment and chat are described in [COMMUNICATION.md](COMMUNICATION.md). Previous no-auth verification notes below describe the earlier version.
 Nhánh **CW** chứa hai ứng dụng coursework:
 
 - [cw-admin](cw-admin/README.md): Admin Android Java/XML, giao diện sáng/hồng; A–D và Cloud E, chủ đề/ảnh tùy chọn.
@@ -7,4 +8,4 @@ Nhánh **CW** chứa hai ứng dụng coursework:
 - [cloud/firebase](cloud/firebase/README.md): Firebase Spark, cấu hình đồng bộ, giới hạn và kiểm thử.
 - [logbook](logbook/README.md): bài thực hành Java/XML Views.
 
-Mở cw-admin bằng Android Studio cho Admin; mở cw-user/app cho Flutter. Xem README từng thư mục để build và kiểm tra. Admin không có chức năng tài khoản; cấu hình kết nối của bản Admin giữ riêng, không commit vào Git.
+Mở cw-admin bằng Android Studio cho Admin; mở cw-user/app cho Flutter. Xem README từng thư mục để build và kiểm tra. Admin bắt buộc đăng nhập bằng tài khoản có role admin; cấu hình kết nối của bản Admin giữ riêng, không commit vào Git.

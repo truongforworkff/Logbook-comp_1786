@@ -30,10 +30,11 @@ beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async context => {
     await setDoc(doc(context.firestore(), 'sync_config/publisher'), { writeKey });
+    await setDoc(doc(context.firestore(), 'users/admin'), { name: 'Admin', role: 'admin' });
   });
 });
-test('Admin sync needs no user account; public catalog contains no credential', async () => {
-  const db = env.unauthenticatedContext().firestore();
+test('Only authenticated Admin can sync; public catalog contains no credential', async () => {
+  const db = env.authenticatedContext('admin').firestore();
   await assertSucceeds(publish(db));
   const snapshot = await assertSucceeds(getDoc(doc(db, 'catalogues/main')));
   assert.equal(snapshot.data().revision, 1);
@@ -52,7 +53,7 @@ test('missing or wrong private configuration cannot write, even with an old sign
   await assertFails(setDoc(doc(oldUser, 'sync_config/publisher'), { writeKey: '2'.repeat(64) }));
 });
 test('receipt must be fresh, match the catalog and commit atomically', async () => {
-  const db = env.unauthenticatedContext().firestore();
+  const db = env.authenticatedContext('admin').firestore();
   await assertFails(setDoc(doc(db, 'sync_writes/current'), receipt(data())));
   await assertSucceeds(publish(db));
   await assertFails(setDoc(doc(db, 'catalogues/main'), data(2)));
@@ -65,7 +66,7 @@ test('receipt must be fresh, match the catalog and commit atomically', async () 
   assert.equal((await getDoc(doc(db, 'catalogues/main'))).data().revision, 1);
 });
 test('stale snapshots, other local databases and deletion remain blocked', async () => {
-  const db = env.unauthenticatedContext().firestore();
+  const db = env.authenticatedContext('admin').firestore();
   await assertSucceeds(publish(db, data(5)));
   await assertFails(publish(db, data(4)));
   await assertFails(publish(db, data(5)));
@@ -75,7 +76,7 @@ test('stale snapshots, other local databases and deletion remain blocked', async
   await assertFails(deleteDoc(doc(db, 'sync_writes/current')));
 });
 test('schema, size and unrelated paths are enforced', async () => {
-  const db = env.unauthenticatedContext().firestore();
+  const db = env.authenticatedContext('admin').firestore();
   for (const patch of [
     { revision: -1 }, { revision: 1.5 }, { schemaVersion: 2 }, { events: {} },
     { events: Array.from({ length: 101 }, () => ({})) }, { updatedAt: 'fake' },
@@ -85,11 +86,63 @@ test('schema, size and unrelated paths are enforced', async () => {
   await assertFails(setDoc(doc(db, 'events/anything'), { name: 'outside catalog' }));
 });
 test('rotating the private build configuration blocks older Admin builds', async () => {
-  const db = env.unauthenticatedContext().firestore();
+  const db = env.authenticatedContext('admin').firestore();
   await assertSucceeds(publish(db));
   await env.withSecurityRulesDisabled(async context => {
     await setDoc(doc(context.firestore(), 'sync_config/publisher'), { writeKey: '2'.repeat(64) });
   });
   await assertFails(publish(db, data(2)));
   await assertSucceeds(publish(db, data(2), '2'.repeat(64)));
+});
+
+const person = uid => env.authenticatedContext(uid).firestore();
+const adminDb = () => person('admin');
+const token = 'a'.repeat(64);
+async function setupGroup() {
+  const admin = adminDb();
+  await setDoc(doc(admin, 'groups/event-1'), { name: 'Event', enabled: true, managers: ['manager'] });
+  await setDoc(doc(admin, `invites/${token}`), { groupId: 'event-1' });
+  for (const [uid, role] of [['alice', 'participant'], ['bob', 'speaker'], ['manager', 'manager']]) {
+    await env.withSecurityRulesDisabled(async context => setDoc(doc(context.firestore(), `users/${uid}`), { name: uid, role }));
+  }
+}
+const message = (senderId, kind = 'message') => ({ senderId, text: 'Hello', kind, sentAt: serverTimestamp() });
+test('signup cannot request elevated roles or self-promote; only Admin assigns roles', async () => {
+  const alice = person('alice');
+  await assertFails(setDoc(doc(alice, 'users/alice'), { name: 'Alice', role: 'admin' }));
+  await assertSucceeds(setDoc(doc(alice, 'users/alice'), { name: 'Alice', role: 'participant' }));
+  await assertFails(setDoc(doc(alice, 'users/alice'), { name: 'Alice', role: 'manager' }));
+  await assertSucceeds(setDoc(doc(adminDb(), 'users/alice'), { name: 'Alice', role: 'speaker' }));
+  await assertFails(getDoc(doc(person('bob'), 'users/alice')));
+});
+test('private messages are isolated by owner and sender identity cannot be forged', async () => {
+  const alice = person('alice');
+  await assertSucceeds(setDoc(doc(alice, 'conversations/alice'), {}));
+  await assertSucceeds(setDoc(doc(alice, 'conversations/alice/messages/one'), message('alice')));
+  await assertFails(getDoc(doc(person('bob'), 'conversations/alice/messages/one')));
+  await assertFails(setDoc(doc(alice, 'conversations/alice/messages/spoof'), message('admin')));
+  await assertSucceeds(setDoc(doc(adminDb(), 'conversations/alice/messages/reply'), message('admin')));
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'conversations/alice/messages/reply')));
+});
+test('event invitations gate membership; announcements require assigned manager or Admin', async () => {
+  await setupGroup();
+  const alice = person('alice'), manager = person('manager');
+  await assertFails(setDoc(doc(alice, 'groups/event-1/messages/early'), message('alice')));
+  await assertFails(setDoc(doc(alice, 'groups/event-1/members/alice'), { invite: 'wrong-token' }));
+  await assertSucceeds(setDoc(doc(alice, 'groups/event-1/members/alice'), { invite: token }));
+  await assertSucceeds(setDoc(doc(manager, 'groups/event-1/members/manager'), { invite: token }));
+  await assertSucceeds(setDoc(doc(alice, 'groups/event-1/messages/chat'), message('alice')));
+  await assertFails(setDoc(doc(alice, 'groups/event-1/messages/news'), message('alice', 'announcement')));
+  await assertSucceeds(setDoc(doc(manager, 'groups/event-1/messages/news'), message('manager', 'announcement')));
+  await assertFails(getDoc(doc(person('bob'), 'groups/event-1/messages/chat')));
+  await assertFails(setDoc(doc(alice, 'groups/event-1'), { name: 'Hijacked', enabled: true, managers: ['alice'] }));
+});
+test('disabling a group blocks existing members; revoked links cannot join', async () => {
+  await setupGroup();
+  const alice = person('alice'), admin = adminDb();
+  await assertSucceeds(setDoc(doc(alice, 'groups/event-1/members/alice'), { invite: token }));
+  await assertSucceeds(deleteDoc(doc(admin, `invites/${token}`)));
+  await assertFails(setDoc(doc(person('bob'), 'groups/event-1/members/bob'), { invite: token }));
+  await assertSucceeds(setDoc(doc(admin, 'groups/event-1'), { name: 'Event', enabled: false, managers: [] }));
+  await assertFails(setDoc(doc(alice, 'groups/event-1/messages/disabled'), message('alice')));
 });

@@ -1,5 +1,6 @@
 # Firebase — đồng bộ Eventa
 
+> Update 01/12/2026: authentication, role assignment and chat are described in [COMMUNICATION.md](../../COMMUNICATION.md). Previous no-auth verification notes below describe the earlier version.
 Project **eventa-coursework-fpt**, số **1011104656179**, gói Spark. Firestore Standard tại asia-southeast1. Không bật thanh toán, Storage hoặc Functions.
 
 ## Sử dụng

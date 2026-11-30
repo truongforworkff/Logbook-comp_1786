@@ -1,0 +1,24 @@
+<resources>
+    <string name="admin_sign_in">Admin sign in</string>
+    <string name="account_email">Email</string>
+    <string name="account_password">Password</string>
+    <string name="private_inbox">Private messages</string>
+    <string name="account_roles">Accounts and roles</string>
+    <string name="event_groups">Event groups</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="enable_notifications">Enable message notifications</string>
+    <string name="post_announcement">Post as announcement</string>
+    <string name="message_hint">Message (up to 2000 characters)</string>
+    <string name="send_message">Send</string>
+    <string name="group_enabled">Enable this event group</string>
+    <string name="group_managers">Manager user IDs (comma separated, up to 20)</string>
+    <string name="group_save">Save group settings</string>
+    <string name="group_rotate_link">Create / replace invitation link</string>
+    <string name="group_qr">Event invitation QR code</string>
+    <string name="group_share">Share link</string>
+    <string name="account_login_error">Could not sign in. Check your credentials, connection and Admin access.</string>
+    <string name="communication_failed">Could not load or save. Check connection and permissions.</string>
+    <string name="communication_saved">Saved</string>
+    <string name="communication_loading">Loading…</string>
+    <string name="notification_channel">Event messages</string>
+</resources>

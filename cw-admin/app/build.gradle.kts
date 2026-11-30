@@ -39,6 +39,9 @@ dependencies {
     // Firebase 34.x supports this Java project's AGP 8.13 and Kotlin metadata reader.
     implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
     implementation("com.google.firebase:firebase-firestore")
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-messaging")
+    implementation("com.google.zxing:core:3.5.3")
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.core:core:1.17.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel:2.9.4")

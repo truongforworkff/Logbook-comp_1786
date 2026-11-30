@@ -20,14 +20,14 @@ service cloud.firestore {
     }
     match /catalogues/main {
       allow get: if true;
-      allow create: if validCatalog() && matchingReceipt();
-      allow update: if validCatalog() && matchingReceipt()
+      allow create: if admin() && validCatalog() && matchingReceipt();
+      allow update: if admin() && validCatalog() && matchingReceipt()
         && request.resource.data.sourceId == resource.data.sourceId
         && request.resource.data.revision > resource.data.revision;
       allow delete, list: if false;
     }
     match /sync_writes/current {
-      allow create, update: if request.resource.data.keys().hasAll(['writeKey', 'sourceId', 'revision', 'updatedAt'])
+      allow create, update: if admin() && request.resource.data.keys().hasAll(['writeKey', 'sourceId', 'revision', 'updatedAt'])
         && request.resource.data.keys().hasOnly(['writeKey', 'sourceId', 'revision', 'updatedAt'])
         && request.resource.data.writeKey == get(/databases/$(database)/documents/sync_config/publisher).data.writeKey
         && request.resource.data.updatedAt == request.time
@@ -36,6 +36,94 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/catalogues/main).data.revision == request.resource.data.revision;
       allow read, delete: if false;
     }
+
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function admin() { return signedIn() && profile().role == 'admin'; }
+    function groupMember(gid) {
+      return signedIn() && exists(/databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid));
+    }
+    function groupEnabled(gid) { return get(/databases/$(database)/documents/groups/$(gid)).data.enabled; }
+    function groupManager(gid) {
+      return admin() || (signedIn() && profile().role == 'manager'
+        && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.managers);
+    }
+    function messageValid() {
+      let m = request.resource.data;
+      return m.keys().hasOnly(['senderId', 'text', 'kind', 'sentAt'])
+        && m.senderId == request.auth.uid && m.text is string
+        && m.text.size() > 0 && m.text.size() <= 2000
+        && m.kind in ['message', 'announcement'] && m.sentAt == request.time;
+    }
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'role'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.role == 'participant';
+      allow update: if (admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+        && request.resource.data.role in ['participant', 'speaker', 'manager'] && resource.data.role != 'admin')
+        || (signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80);
+      allow delete: if false;
+      match /devices/{device} {
+        allow read, delete: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['token'])
+          && request.resource.data.token is string && request.resource.data.token.size() <= 4096;
+      }
+    }
+    match /groups/{gid} {
+      allow get: if resource.data.enabled || admin() || groupMember(gid);
+      allow list: if admin();
+      allow create: if admin() && request.resource.data.keys().hasOnly(['name', 'enabled', 'managers'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.enabled is bool && request.resource.data.managers is list
+        && request.resource.data.managers.size() <= 20;
+      allow update: if admin() && request.resource.data.keys().hasOnly(['name', 'enabled', 'managers'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.enabled is bool && request.resource.data.managers is list
+        && request.resource.data.managers.size() <= 20;
+      allow delete: if false;
+      match /members/{uid} {
+        allow read: if admin() || (groupMember(gid) && groupEnabled(gid));
+        allow create: if signedIn() && uid == request.auth.uid && groupEnabled(gid)
+          && request.resource.data.keys().hasOnly(['invite'])
+          && request.resource.data.invite is string
+          && get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.groupId == gid;
+        allow delete: if signedIn() && uid == request.auth.uid;
+        allow update: if false;
+      }
+      match /messages/{mid} {
+        allow read: if admin() || (groupMember(gid) && groupEnabled(gid));
+        allow create: if signedIn() && groupEnabled(gid) && (admin() || groupMember(gid))
+          && messageValid() && (request.resource.data.kind == 'message' || groupManager(gid));
+        allow update, delete: if false;
+      }
+    }
+    match /invites/{token} {
+      allow get: if true;
+      allow list: if admin();
+      allow create: if admin() && token.size() >= 32
+        && request.resource.data.keys().hasOnly(['groupId']) && request.resource.data.groupId is string;
+      allow delete: if admin();
+      allow update: if false;
+    }
+    match /conversations/{uid} {
+      allow get: if signedIn() && (uid == request.auth.uid || admin());
+      allow create: if signedIn() && uid == request.auth.uid && request.resource.data.keys().hasOnly([]);
+      allow list: if admin();
+      allow update, delete: if false;
+      match /messages/{mid} {
+        allow read: if signedIn() && (uid == request.auth.uid || admin());
+        allow create: if signedIn() && (uid == request.auth.uid || admin())
+          && messageValid() && request.resource.data.kind == 'message';
+        allow update, delete: if false;
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
