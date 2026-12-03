@@ -88,7 +88,12 @@
     <string name="group_confirm">Apply</string>
     <string name="group_saved">Group settings saved.</string>
     <string name="group_loading">Loading group settings…</string>
-    <string name="communication_tab">Admin tools</string>
+    <string name="admin_tools_title">Admin tools</string>
     <string name="inbox_attendee_id">Attendee %1$s</string>
     <string name="chat_timestamp">%1$s · %2$s</string>
+    <string name="group_join_from_event">Allow attendees to join from event details</string>
+    <string name="group_no_speaker">No speaker assigned</string>
+    <string name="group_speaker_assigned">A speaker is assigned</string>
+    <string name="group_speaker_name">Assigned speaker: %1$s</string>
+    <string name="group_choose_speaker">Assign speaker</string>
 </resources>

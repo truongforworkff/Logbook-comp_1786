@@ -51,19 +51,6 @@ class EventDetailsPage extends StatelessWidget {
           ),
           titleSpacing: 0,
           actions: [
-            IconButton(
-              tooltip: 'Event group',
-              icon: const Icon(Icons.forum_outlined),
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) => GroupAccessPage(
-                    eventId: event.id,
-                    controller: controller,
-                  ),
-                ),
-              ),
-            ),
             FavouriteButton(
               controller: controller,
               eventId: event.id,
@@ -95,7 +82,24 @@ class EventDetailsPage extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineMedium
                     ?.copyWith(fontSize: 26, height: 1.2),
               ),
-              const SizedBox(height: 19),
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.forum_outlined),
+                  label: const Text('Event chat'),
+                  onPressed: () => Navigator.push<void>(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => GroupAccessPage(
+                        eventId: event.id,
+                        controller: controller,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               SurfaceBox(
                 child: Column(
                   children: [

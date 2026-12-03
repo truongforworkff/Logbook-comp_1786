@@ -2,6 +2,8 @@ import '../data/group_store.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import '../../account/ui/account_page.dart';
 import '../logic/event_invite.dart';
@@ -25,10 +27,28 @@ class GroupAccessPage extends StatefulWidget {
 class _GroupAccessPageState extends State<GroupAccessPage> {
   final input = TextEditingController();
   bool busy = false;
+  Future<({bool exists, bool open})?>? host;
+  bool get signedIn =>
+      Firebase.apps.isNotEmpty && FirebaseAuth.instance.currentUser != null;
+
+  String? get eventName {
+    for (final event in widget.controller?.events ?? const []) {
+      if (event.id == widget.eventId) return event.name;
+    }
+    return null;
+  }
+
+  void updateHost() {
+    if (signedIn && widget.eventId != null) {
+      host = GroupStore().hostAccess(widget.eventId!);
+    }
+  }
+
   String error = '';
   @override
   void initState() {
     super.initState();
+    updateHost();
     if (widget.inviteToken != null) {
       input.text =
           'eventa://event/${Uri.encodeComponent(widget.eventId!)}?invite=${widget.inviteToken}';
@@ -42,7 +62,11 @@ class _GroupAccessPageState extends State<GroupAccessPage> {
   }
 
   Future<void> enter() async {
-    if (FirebaseAuth.instance.currentUser == null) {
+    if (Firebase.apps.isEmpty) {
+      setState(() => error = 'Chat is unavailable in this build.');
+      return;
+    }
+    if (!signedIn) {
       final signedIn = await Navigator.push<bool>(
         context,
         MaterialPageRoute(
@@ -50,6 +74,7 @@ class _GroupAccessPageState extends State<GroupAccessPage> {
         ),
       );
       if (!mounted || signedIn != true) return;
+      setState(updateHost);
     }
     setState(() {
       busy = true;
@@ -85,19 +110,74 @@ class _GroupAccessPageState extends State<GroupAccessPage> {
     }
   }
 
+  Future<void> createGroup() async {
+    final id = widget.eventId;
+    final name = eventName;
+    if (id == null || name == null || busy) return;
+    setState(() {
+      busy = true;
+      error = '';
+    });
+    try {
+      await GroupStore().createGroup(id, name);
+      if (mounted) setState(updateHost);
+    } catch (_) {
+      if (mounted)
+        setState(
+          () => error = 'Could not create the group. Check your event assignment and try again.',
+        );
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Widget hostActions() => FutureBuilder(
+    future: host,
+    builder: (context, snapshot) {
+      final access = snapshot.data;
+      if (access == null || eventName == null) return const SizedBox.shrink();
+      if (!access.exists) {
+        return OutlinedButton(
+          onPressed: busy ? null : createGroup,
+          child: const Text('Create event chat'),
+        );
+      }
+      if (!access.open) return const SizedBox.shrink();
+      return TextButton.icon(
+        onPressed: busy
+            ? null
+            : () async {
+                final link = Uri(
+                  scheme: 'eventa',
+                  host: 'event',
+                  pathSegments: [widget.eventId!],
+                );
+                await Clipboard.setData(ClipboardData(text: link.toString()));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Event chat link copied')),
+                  );
+                }
+              },
+        icon: const Icon(Icons.copy_outlined),
+        label: const Text('Copy event chat link'),
+      );
+    },
+  );
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Event group')),
+    appBar: AppBar(title: Text(eventName ?? 'Event chat')),
     body: ListView(
       padding: const EdgeInsets.all(24),
       children: [
         const Text(
-          'Sign in to join an event group. A group is optional and is enabled by Admin for each event. Existing members can open the group without pasting the invitation again.',
+          'Join this event chat once it opens. Groups set to invitation-only require a link on your first visit.',
         ),
         TextField(
           controller: input,
           decoration: const InputDecoration(
-            labelText: 'Invitation link (if joining for the first time)',
+            labelText: 'Invitation link (optional for open groups)',
           ),
         ),
         OutlinedButton(
@@ -129,8 +209,15 @@ class _GroupAccessPageState extends State<GroupAccessPage> {
           Text(error, style: const TextStyle(color: Colors.red)),
         FilledButton(
           onPressed: busy ? null : enter,
-          child: Text(busy ? 'Opening…' : 'Open group chat'),
+          child: Text(
+            busy
+                ? 'Please wait…'
+                : signedIn
+                ? 'Join event chat'
+                : 'Sign in to join chat',
+          ),
         ),
+        if (host != null) hostActions(),
       ],
     ),
   );

@@ -22,6 +22,19 @@ class ChatStore {
       FirebaseFirestore.instance.collection('$path/messages');
   Stream<QuerySnapshot<Map<String, dynamic>>> watch() =>
       messages.orderBy('sentAt', descending: true).limit(100).snapshots();
+  Stream<DocumentSnapshot<Map<String, dynamic>>?> latest() => messages
+      .orderBy('sentAt', descending: true)
+      .limit(1)
+      .snapshots()
+      .map((result) => result.docs.firstOrNull);
+
+  static Stream<QuerySnapshot<Map<String, dynamic>>> eventChats(String uid) =>
+      FirebaseFirestore.instance
+          .collection('users/$uid/event_chats')
+          .orderBy('joinedAt', descending: true)
+          .limit(100)
+          .snapshots();
+
   Future<void> send(String text, {bool announcement = false}) async {
     final user = FirebaseAuth.instance.currentUser;
     final value = text.trim();

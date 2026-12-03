@@ -5,7 +5,6 @@ import '../../../shared/ui/app_theme.dart';
 import '../../../shared/ui/app_widgets.dart';
 import 'browse_page.dart';
 import '../../account/ui/account_page.dart';
-import '../../chat/ui/group_access_page.dart';
 import '../../chat/ui/messages_page.dart';
 import '../../notifications/ui/notifications_page.dart';
 import '../../schedule/ui/my_schedule_page.dart';
@@ -39,6 +38,13 @@ class _ExploreShellState extends State<ExploreShell> {
     listenable: widget.controller,
     builder: (context, _) {
       final controller = widget.controller;
+      if (controller.tab == AgendaTab.chat) {
+        return Scaffold(
+          appBar: AppBar(title: const Text('Chat')),
+          bottomNavigationBar: BottomTabs(controller: controller),
+          body: PageFrame(child: MessagesPage(controller: controller)),
+        );
+      }
       return Scaffold(
         bottomNavigationBar: BottomTabs(controller: controller),
         body: SafeArea(
@@ -49,27 +55,6 @@ class _ExploreShellState extends State<ExploreShell> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    TextButton.icon(
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute<void>(
-                          builder: (_) =>
-                              GroupAccessPage(controller: controller),
-                        ),
-                      ),
-                      icon: const Icon(Icons.groups_outlined),
-                      label: const Text('Join group'),
-                    ),
-                    IconButton(
-                      tooltip: 'Messages',
-                      onPressed: () => Navigator.push<void>(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => MessagesPage(controller: controller),
-                        ),
-                      ),
-                      icon: const Icon(Icons.chat_bubble_outline),
-                    ),
                     IconButton(
                       tooltip: 'Notifications',
                       onPressed: () => Navigator.push<void>(

@@ -105,6 +105,7 @@ class _ChatPageState extends State<ChatPage> {
                     return const Center(child: Text('No messages yet.'));
                   }
                   return ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                     reverse: true,
                     itemCount: docs.length,
                     itemBuilder: (context, i) {
@@ -116,40 +117,54 @@ class _ChatPageState extends State<ChatPage> {
                         alignment: mine
                             ? Alignment.centerRight
                             : Alignment.centerLeft,
-                        child: Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  m['kind'] == 'announcement'
-                                      ? 'Announcement'
-                                      : mine
-                                      ? 'You'
-                                      : widget.path.startsWith('conversations/')
-                                      ? 'Admin'
-                                      : 'Member ${m['senderId'].toString().characters.take(6).toString()}',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                SelectableText(m['text'] as String? ?? ''),
-                                if (docs[i].metadata.hasPendingWrites)
-                                  const Text('Sending…')
-                                else if (m['sentAt'] case final Timestamp time)
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: (MediaQuery.sizeOf(context).width * 0.76)
+                                .clamp(180.0, 520.0)
+                                .toDouble(),
+                          ),
+                          child: Card(
+                            color: mine
+                                ? Theme.of(context).colorScheme.primaryContainer
+                                : Colors.white,
+                            elevation: 0,
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
                                   Text(
-                                    MaterialLocalizations.of(context)
-                                        .formatTimeOfDay(
-                                          TimeOfDay.fromDateTime(
-                                            time.toDate().toLocal(),
-                                          ),
-                                        ),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall,
+                                    m['kind'] == 'announcement'
+                                        ? 'Announcement'
+                                        : mine
+                                        ? 'You'
+                                        : widget.path.startsWith(
+                                            'conversations/',
+                                          )
+                                        ? 'Admin'
+                                        : 'Member ${m['senderId'].toString().characters.take(6).toString()}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                              ],
+                                  SelectableText(m['text'] as String? ?? ''),
+                                  if (docs[i].metadata.hasPendingWrites)
+                                    const Text('Sending…')
+                                  else if (m['sentAt']
+                                      case final Timestamp time)
+                                    Text(
+                                      MaterialLocalizations.of(context)
+                                          .formatTimeOfDay(
+                                            TimeOfDay.fromDateTime(
+                                              time.toDate().toLocal(),
+                                            ),
+                                          ),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -180,7 +195,15 @@ class _ChatPageState extends State<ChatPage> {
                         maxLength: 2000,
                         minLines: 1,
                         maxLines: 4,
-                        decoration: const InputDecoration(labelText: 'Message'),
+                        decoration: const InputDecoration(
+                          hintText: 'Message',
+                          counterText: '',
+                          filled: true,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(18)),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
                       ),
                     ),
                     IconButton(

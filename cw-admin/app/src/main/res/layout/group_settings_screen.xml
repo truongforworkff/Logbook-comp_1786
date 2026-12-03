@@ -29,6 +29,23 @@
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="8dp" android:minHeight="48dp"
                     android:text="@string/group_enabled" />
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/join_from_event"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/group_join_from_event" />
+                <TextView
+                    android:id="@+id/speaker_summary"
+                    style="@style/CommunicationBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/group_no_speaker" />
+                <Button
+                    android:id="@+id/choose_speaker"
+                    style="@style/CommunicationAction"
+                    android:text="@string/group_choose_speaker" />
                 <View android:layout_width="match_parent" android:layout_height="1dp"
                     android:layout_marginTop="8dp" android:layout_marginBottom="14dp"
                     android:background="@color/stroke" />

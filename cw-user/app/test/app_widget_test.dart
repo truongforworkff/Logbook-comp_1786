@@ -27,15 +27,12 @@ void main() {
     tester,
   ) async {
     final controller = await start(tester);
-    await tester.tap(find.byTooltip('Messages'));
+    await tester.tap(find.byKey(const Key('tab-chat')));
     await tester.pumpAndSettle();
     expect(find.text('Chat with Admin'), findsOneWidget);
-    expect(find.text('Join event group'), findsOneWidget);
-    expect(
-      find.text('Sign in to send messages or join an event group.'),
-      findsOneWidget,
-    );
-    await tester.binding.handlePopRoute();
+    expect(find.text('Join with an invitation'), findsNothing);
+    expect(find.text('Sign in to message Admin'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tab-explore')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Notifications'));

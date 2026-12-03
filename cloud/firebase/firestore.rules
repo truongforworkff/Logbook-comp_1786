@@ -123,6 +123,14 @@ service cloud.firestore {
           && request.resource.data.sessionId.size() > 0 && request.resource.data.sessionId.size() <= 256
           && request.resource.data.updatedAt == request.time;
       }
+      match /event_chats/{gid} {
+        allow read, delete: if own(uid);
+        allow create: if own(uid)
+          && request.resource.data.keys().hasOnly(['joinedAt'])
+          && request.resource.data.joinedAt == request.time
+          && existsAfter(/databases/$(database)/documents/groups/$(gid)/members/$(uid));
+        allow update: if false;
+      }
       match /devices/{device} {
         allow read, delete: if signedIn() && request.auth.uid == uid;
         allow create, update: if signedIn() && request.auth.uid == uid
@@ -130,25 +138,44 @@ service cloud.firestore {
           && request.resource.data.token is string && request.resource.data.token.size() <= 4096;
       }
     }
+    function groupHost(gid) {
+      return signedIn() && profile().role == 'speaker'
+        && get(/databases/$(database)/documents/group_hosts/$(gid)).data.speakerUid == request.auth.uid;
+    }
+    function validGroup() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'enabled', 'managers', 'joinFromEvent'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+        && d.enabled is bool && d.managers is list && d.managers.size() <= 20
+        && d.get('joinFromEvent', false) is bool;
+    }
+    match /group_hosts/{gid} {
+      allow get: if admin() || groupHost(gid);
+      allow list: if false;
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['speakerUid'])
+        && request.resource.data.speakerUid is string
+        && request.resource.data.speakerUid.size() > 0
+        && get(/databases/$(database)/documents/users/$(request.resource.data.speakerUid)).data.role == 'speaker';
+      allow delete: if admin();
+    }
     match /groups/{gid} {
-      allow get: if admin() || resource.data.enabled || groupMember(gid);
+      allow get: if admin() || groupHost(gid) || resource.data.enabled || groupMember(gid);
       allow list: if admin();
-      allow create: if admin() && request.resource.data.keys().hasOnly(['name', 'enabled', 'managers'])
-        && request.resource.data.name is string && request.resource.data.name.size() <= 120
-        && request.resource.data.enabled is bool && request.resource.data.managers is list
-        && request.resource.data.managers.size() <= 20;
-      allow update: if admin() && request.resource.data.keys().hasOnly(['name', 'enabled', 'managers'])
-        && request.resource.data.name is string && request.resource.data.name.size() <= 120
-        && request.resource.data.enabled is bool && request.resource.data.managers is list
-        && request.resource.data.managers.size() <= 20;
-      allow delete: if false;
+      allow create: if validGroup() && (admin() || (groupHost(gid)
+        && request.resource.data.enabled && request.resource.data.get('joinFromEvent', false)
+        && request.resource.data.managers.size() == 0));
+      allow update: if admin() && validGroup();
+            allow delete: if false;
       match /members/{uid} {
         allow get: if admin() || own(uid);
         allow list: if admin();
         allow create: if signedIn() && uid == request.auth.uid && groupEnabled(gid)
-          && request.resource.data.keys().hasOnly(['invite'])
-          && request.resource.data.invite is string
-          && get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.groupId == gid;
+          && ((request.resource.data.keys().hasOnly([])
+              && get(/databases/$(database)/documents/groups/$(gid)).data.get('joinFromEvent', false))
+            || (request.resource.data.keys().hasOnly(['invite'])
+              && request.resource.data.invite is string
+              && get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.groupId == gid));
         allow delete: if signedIn() && uid == request.auth.uid;
         allow update: if false;
       }

@@ -119,6 +119,7 @@ class BottomTabs extends StatelessWidget {
                 Icons.calendar_month_outlined,
                 'My schedule',
               ),
+              _tab(context, AgendaTab.chat, Icons.chat_bubble_outline, 'Chat'),
             ],
           ),
         ),

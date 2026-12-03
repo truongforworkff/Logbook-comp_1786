@@ -9,7 +9,7 @@ import '../../favourites/data/favourite_store.dart';
 import '../../schedule/data/schedule_store.dart';
 import '../../schedule/logic/personal_schedule.dart';
 
-enum AgendaTab { explore, saved, schedule }
+enum AgendaTab { explore, saved, schedule, chat }
 
 class AgendaController extends ChangeNotifier {
   AgendaController({

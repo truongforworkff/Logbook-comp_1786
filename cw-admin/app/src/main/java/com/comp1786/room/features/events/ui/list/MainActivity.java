@@ -79,7 +79,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupNavigation() {
-        binding.chatTab.setOnClickListener(view -> startActivity(new Intent(this, com.comp1786.room.features.chat.ui.CommunicationHubActivity.class)));
+        binding.adminTools.setOnClickListener(view -> startActivity(new Intent(this, com.comp1786.room.features.chat.ui.CommunicationHubActivity.class)));
         binding.cloudTab.setOnClickListener(view -> startActivity(new android.content.Intent(this,
                 com.comp1786.room.features.cloud.ui.CloudActivity.class)));
         binding.sessionsTab.setOnClickListener(view ->

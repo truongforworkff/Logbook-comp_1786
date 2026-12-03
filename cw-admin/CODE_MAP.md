@@ -164,9 +164,9 @@ Kiểm chứng 20/11/2026: build APK, 15 unit test và lint đạt (0 lỗi, cò
 ## Accounts, roles and communication (01/12/2026)
 
 - `features/account/ui/LoginActivity.java` ↔ `res/layout/account_login_screen.xml`: email/password sign-in and server role verification. `features/account/logic/AdminAccess.java` guards all Admin activities through `EventaApplication`.
-- `features/chat/ui/CommunicationHubActivity.java` ↔ `communication_hub_screen.xml`: Admin tools dashboard with separate inbox, roles, groups and settings views. Data loads when its view opens. Account and group lists use `communication_row.xml`.
+- `features/chat/ui/CommunicationHubActivity.java` ↔ `communication_hub_screen.xml`: Tap the AD badge in the event-list header to open Admin tools. The dashboard provides separate inbox, roles, groups and settings views. Data loads when its view opens. Account and group lists use `communication_row.xml`.
 - `features/chat/ui/ChatActivity.java` ↔ `chat_screen.xml`: message bubbles (`chat_message_row.xml`), timestamps, drafts and announcements; `features/chat/data/ChatRepository.java` handles Firestore queries and writes.
-- `features/chat/ui/GroupSettingsActivity.java` ↔ `group_settings_screen.xml`: optional group, manager account picker, and QR/link sharing after the group is saved and enabled. `features/chat/data/CommunicationRepository.java` handles group/invitation/account writes.
+- `features/chat/ui/GroupSettingsActivity.java` ↔ `group_settings_screen.xml`: optional group, manager picker, speaker assignment, direct-join setting and QR/link sharing. Speaker assignments are stored in `group_hosts`, separate from group creation. `features/chat/data/CommunicationRepository.java` handles group/invitation/account writes.
 - `features/notifications/data`: FCM device registration after Android permission, registration status, and device removal before sign-out.
 - `features/events/ui/details/EventDetails.java` ↔ `event_details_screen.xml`: opens the group settings for the event public ID.
 

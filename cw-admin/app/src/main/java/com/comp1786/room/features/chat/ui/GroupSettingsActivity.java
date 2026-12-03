@@ -32,6 +32,7 @@ public final class GroupSettingsActivity extends AppCompatActivity {
     private final LinkedHashSet<String> managers = new LinkedHashSet<>();
     private String eventId;
     private String eventName;
+    private String speakerUid;
     private String link = "";
     private boolean loaded;
     private boolean busy;
@@ -56,6 +57,7 @@ public final class GroupSettingsActivity extends AppCompatActivity {
         binding.save.setOnClickListener(v -> save());
         binding.retry.setOnClickListener(v -> load());
         binding.chooseManagers.setOnClickListener(v -> chooseManagers());
+        binding.chooseSpeaker.setOnClickListener(v -> chooseSpeaker());
         binding.enabled.setOnCheckedChangeListener((button, checked) -> updateControls());
         binding.createLink.setOnClickListener(v -> confirmInvitation());
         binding.share.setOnClickListener(v -> shareInvitation());
@@ -71,17 +73,20 @@ public final class GroupSettingsActivity extends AppCompatActivity {
         showStatus(R.string.group_loading, false);
         var group = repository.group(eventId).get(Source.SERVER);
         var invites = repository.invitations(eventId).limit(1).get(Source.SERVER);
-        Tasks.whenAll(group, invites).addOnCompleteListener(result -> {
+        var host = repository.groupHost(eventId).get(Source.SERVER);
+        Tasks.whenAll(group, invites, host).addOnCompleteListener(result -> {
             if (!isActive()) return;
             busy = false;
             if (!result.isSuccessful()) {
-                showFailure(group.isSuccessful() ? invites.getException() : group.getException(), true);
+                showFailure(result.getException(), true);
                 updateControls();
                 return;
             }
             var row = group.getResult();
             savedEnabled = Boolean.TRUE.equals(row.getBoolean("enabled"));
             binding.enabled.setChecked(savedEnabled);
+            binding.joinFromEvent.setChecked(!row.exists() || Boolean.TRUE.equals(row.getBoolean("joinFromEvent")));
+            showSpeaker(host.getResult().getString("speakerUid"));
             managers.clear();
             if (row.get("managers") instanceof List<?> ids) {
                 for (Object id : ids) if (id instanceof String value) managers.add(value);
@@ -90,6 +95,63 @@ public final class GroupSettingsActivity extends AppCompatActivity {
             loaded = true;
             showStatus(0, false);
             if (!invites.getResult().isEmpty()) setInvitation(invites.getResult().getDocuments().get(0).getId());
+            updateControls();
+        });
+    }
+
+    private void showSpeaker(String uid) {
+        speakerUid = uid;
+        binding.speakerSummary.setText(uid == null
+                ? R.string.group_no_speaker : R.string.group_speaker_assigned);
+        if (uid == null) return;
+        repository.user(uid).get().addOnSuccessListener(this, user -> {
+            if (!uid.equals(speakerUid)) return;
+            String name = user.getString("name");
+            if (name == null) name = user.getString("displayName");
+            if (name != null) binding.speakerSummary.setText(getString(R.string.group_speaker_name, name));
+        });
+    }
+
+    private void chooseSpeaker() {
+        busy = true;
+        updateControls();
+        repository.speakers().get(Source.SERVER).addOnCompleteListener(task -> {
+            if (!isActive()) return;
+            busy = false;
+            updateControls();
+            if (!task.isSuccessful()) {
+                showFailure(task.getException(), false);
+                return;
+            }
+            var accounts = task.getResult().getDocuments();
+            var labels = new ArrayList<String>();
+            labels.add(getString(R.string.group_no_speaker));
+            int selected = 0;
+            for (var account : accounts) {
+                String name = account.getString("name");
+                if (name == null) name = account.getString("displayName");
+                labels.add(name == null ? account.getId() : name);
+                if (account.getId().equals(speakerUid)) selected = labels.size() - 1;
+            }
+            new AlertDialog.Builder(this).setTitle(R.string.group_choose_speaker)
+                    .setSingleChoiceItems(labels.toArray(new String[0]), selected, (dialog, which) -> {
+                        dialog.dismiss();
+                        assignSpeaker(which == 0 ? null : accounts.get(which - 1).getId());
+                    })
+                    .setNegativeButton(android.R.string.cancel, null).show();
+        });
+    }
+
+    private void assignSpeaker(String uid) {
+        busy = true;
+        updateControls();
+        repository.assignSpeaker(eventId, uid).addOnCompleteListener(task -> {
+            if (!isActive()) return;
+            busy = false;
+            if (task.isSuccessful()) {
+                showSpeaker(uid);
+                showStatus(R.string.group_saved, false);
+            } else showFailure(task.getException(), false);
             updateControls();
         });
     }
@@ -158,7 +220,7 @@ public final class GroupSettingsActivity extends AppCompatActivity {
         busy = true;
         updateControls();
         showStatus(R.string.communication_loading, false);
-        repository.saveGroup(eventId, eventName, enabled, new ArrayList<>(managers)).addOnCompleteListener(task -> {
+        repository.saveGroup(eventId, eventName, enabled, binding.joinFromEvent.isChecked(), new ArrayList<>(managers)).addOnCompleteListener(task -> {
             if (!isActive()) return;
             busy = false;
             if (task.isSuccessful()) {
@@ -223,6 +285,8 @@ public final class GroupSettingsActivity extends AppCompatActivity {
         boolean active = loaded && savedEnabled && binding.enabled.isChecked();
         binding.enabled.setEnabled(editable);
         binding.chooseManagers.setEnabled(editable);
+        binding.chooseSpeaker.setEnabled(editable);
+        binding.joinFromEvent.setEnabled(editable);
         binding.save.setEnabled(editable);
         binding.createLink.setEnabled(editable && active);
         binding.chat.setEnabled(editable && active);

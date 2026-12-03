@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'app.dart';
 import 'features/account/data/account_session.dart';
 import 'features/chat/ui/group_access_page.dart';
-import 'features/chat/ui/messages_page.dart';
 import 'features/notifications/data/push_notifications.dart';
 import 'shared/data/firebase_options.dart';
 import 'features/agenda/logic/agenda_controller.dart';
@@ -42,18 +41,20 @@ Future<void> main() async {
           if (navigator == null) return;
           if (destination == 'events') {
             navigator.popUntil((route) => route.isFirst);
+            controller.selectTab(AgendaTab.explore);
             controller.refreshAfterResume();
-          } else {
+          } else if (destination.startsWith('group/')) {
             navigator.push<void>(
               MaterialPageRoute(
-                builder: (_) => destination.startsWith('group/')
-                    ? GroupAccessPage(
-                        controller: controller,
-                        eventId: destination.substring(6),
-                      )
-                    : MessagesPage(controller: controller),
+                builder: (_) => GroupAccessPage(
+                  controller: controller,
+                  eventId: destination.substring(6),
+                ),
               ),
             );
+          } else {
+            navigator.popUntil((route) => route.isFirst);
+            controller.selectTab(AgendaTab.chat);
           }
         }).catchError((Object _) {}),
       );

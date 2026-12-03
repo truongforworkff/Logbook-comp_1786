@@ -16,6 +16,23 @@ public final class CommunicationRepository {
         return db.collection("invites").whereEqualTo("groupId", eventId);
     }
 
+    public DocumentReference groupHost(String eventId) {
+        return db.collection("group_hosts").document(eventId);
+    }
+
+    public DocumentReference user(String userId) {
+        return db.collection("users").document(userId);
+    }
+
+    public Query speakers() {
+        return db.collection("users").whereEqualTo("role", "speaker").limit(100);
+    }
+
+    public Task<Void> assignSpeaker(String eventId, String userId) {
+        var host = groupHost(eventId);
+        return userId == null ? host.delete() : host.set(Map.of("speakerUid", userId));
+    }
+
     public Query managers() {
         return db.collection("users").whereEqualTo("role", "manager").limit(100);
     }
@@ -32,10 +49,10 @@ public final class CommunicationRepository {
         return user.getReference().update("role", role);
     }
 
-    public Task<Void> saveGroup(String id, String name, boolean enabled, List<String> managers) {
+    public Task<Void> saveGroup(String id, String name, boolean enabled, boolean joinFromEvent, List<String> managers) {
         if (managers.size() > 20 || name.isEmpty() || name.length() > 120)
             throw new IllegalArgumentException("Invalid group");
-        return group(id).set(Map.of("name", name, "enabled", enabled, "managers", managers));
+        return group(id).set(Map.of("name", name, "enabled", enabled, "managers", managers, "joinFromEvent", joinFromEvent));
     }
 
     public Task<String> rotateInvitation(String id) {

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -32,20 +34,40 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   Future<void> submit() async {
-    if (!form.currentState!.validate() || busy) return;
+    if (!(form.currentState?.validate() ?? false)) return;
+    await authenticate(
+      () => AccountStore().signIn(
+        email.text,
+        password.text,
+        name: register ? name.text : null,
+      ),
+    );
+  }
+
+  Future<void> authenticate(Future<void> Function() signIn) async {
+    if (busy) return;
     setState(() {
       busy = true;
       error = '';
     });
     try {
-      await AccountStore().signIn(
-        email.text,
-        password.text,
-        name: register ? name.text : null,
-      );
+      await signIn();
       if (mounted && widget.returnAfterSignIn) Navigator.pop(context, true);
+    } on GoogleSignInException catch (e) {
+      if (mounted && e.code != GoogleSignInExceptionCode.canceled) {
+        setState(
+          () => error =
+              'Google sign-in failed. Check your connection and try again.',
+        );
+      }
     } on FirebaseAuthException catch (e) {
-      if (mounted) setState(() => error = e.message ?? 'Could not sign in.');
+      if (mounted &&
+          e.code != 'popup-closed-by-user' &&
+          e.code != 'cancelled-popup-request') {
+        setState(() => error = e.message ?? 'Could not sign in.');
+      }
+    } on StateError catch (e) {
+      if (mounted) setState(() => error = e.message.toString());
     } catch (_) {
       if (mounted) {
         setState(
@@ -154,6 +176,17 @@ class _AccountPageState extends State<AccountPage> {
               const Text(
                 'Browsing events does not require an account. Sign in to join event groups or chat with Admin.',
               ),
+              if (kIsWeb ||
+                  defaultTargetPlatform == TargetPlatform.android) ...[
+                const SizedBox(height: 16),
+                OutlinedButton(
+                  onPressed: busy
+                      ? null
+                      : () => authenticate(AccountStore().signInWithGoogle),
+                  child: const Text('Continue with Google'),
+                ),
+                const SizedBox(height: 12),
+              ],
               if (register)
                 TextFormField(
                   controller: name,

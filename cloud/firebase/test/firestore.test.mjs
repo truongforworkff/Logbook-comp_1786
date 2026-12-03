@@ -173,3 +173,45 @@ test('legacy profiles keep their schedule and cannot alter newly assigned roles'
   await assertFails(setDoc(ownProfile, { role: 'admin' }, { merge: true }));
   assert.equal((await getDoc(ownProfile)).get('role'), 'manager');
 });
+
+test('only the assigned speaker can create an open event chat; guests must sign in to join', async () => {
+  await setupGroup();
+  const admin = adminDb(), speaker = person('bob'), participant = person('alice');
+  const guest = env.unauthenticatedContext().firestore();
+  const id = 'speaker-event';
+  const docFor = db => doc(db, 'groups', id);
+  const group = { name: 'Speaker event', enabled: true, managers: [], joinFromEvent: true };
+  await assertFails(setDoc(docFor(speaker), group));
+  await assertFails(setDoc(doc(participant, 'group_hosts', id), { speakerUid: 'alice' }));
+  await assertFails(setDoc(doc(admin, 'group_hosts', id), { speakerUid: 'alice' }));
+  await assertSucceeds(setDoc(doc(admin, 'group_hosts', id), { speakerUid: 'bob' }));
+  await assertSucceeds(getDoc(docFor(speaker)));
+  await assertFails(setDoc(docFor(participant), group));
+  await assertFails(setDoc(docFor(speaker), { ...group, managers: ['bob'] }));
+  await assertSucceeds(setDoc(docFor(speaker), group));
+  await assertFails(setDoc(docFor(speaker), { ...group, name: 'Rewrite' }));
+  await assertFails(setDoc(doc(guest, 'groups', id, 'members', 'guest'), {}));
+  await assertFails(setDoc(doc(participant, 'groups/event-1/members/alice'), {}));
+  await assertSucceeds(setDoc(doc(participant, 'groups', id, 'members', 'alice'), {}));
+  await assertSucceeds(setDoc(doc(participant, 'groups', id, 'messages', 'hello'), message('alice')));
+  await assertFails(getDoc(doc(guest, 'groups', id, 'messages', 'hello')));
+  await assertSucceeds(setDoc(docFor(admin), { ...group, enabled: false }));
+  await assertFails(getDoc(doc(participant, 'groups', id, 'messages', 'hello')));
+});
+
+test('the chat directory is private and can only contain genuine memberships', async () => {
+  await setupGroup();
+  const alice = person('alice'), bob = person('bob');
+  const guest = env.unauthenticatedContext().firestore();
+  const entry = db => doc(db, 'users/alice/event_chats/event-1');
+  await assertFails(setDoc(entry(alice), { joinedAt: serverTimestamp() }));
+  const join = writeBatch(alice);
+  join.set(doc(alice, 'groups/event-1/members/alice'), { invite: token });
+  join.set(entry(alice), { joinedAt: serverTimestamp() });
+  await assertSucceeds(join.commit());
+  await assertSucceeds(getDoc(entry(alice)));
+  await assertSucceeds(getDocs(collection(alice, 'users/alice/event_chats')));
+  await assertFails(getDoc(entry(bob)));
+  await assertFails(getDoc(entry(guest)));
+  await assertFails(setDoc(entry(alice), { joinedAt: serverTimestamp(), title: 'Tampered' }));
+});
