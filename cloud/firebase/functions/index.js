@@ -1,11 +1,12 @@
-const { onDocumentCreated } = require('firebase-functions/v2/firestore');
+const { isDeepStrictEqual } = require('node:util');
+const { onDocumentCreated, onDocumentWritten } = require('firebase-functions/v2/firestore');
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
 initializeApp();
 const db = getFirestore();
 
-async function notifyUsers(userIds, messageId, title) {
+async function notifyUsers(userIds, messageId, title, data = { type: 'messages' }) {
   const devices = [];
   for (const uid of new Set(userIds)) {
     const rows = await db.collection(`users/${uid}/devices`).get();
@@ -17,6 +18,7 @@ async function notifyUsers(userIds, messageId, title) {
       tokens: batch.map(row => row.get('token')),
       // Keep private message text off the lock screen, including during account switching.
       notification: { title, body: 'Open Eventa to read your new message.' },
+      data,
       android: { notification: { channelId: 'eventa_messages', tag: messageId } },
     });
     await Promise.all(result.responses.map((response, index) => {
@@ -40,5 +42,27 @@ exports.groupMessage = onDocumentCreated({ document: 'groups/{gid}/messages/{mes
   const members = await group.ref.collection('members').get();
   const admins = await db.collection('users').where('role', '==', 'admin').get();
   const recipients = [...members.docs, ...admins.docs].map(row => row.id).filter(uid => uid !== event.data.get('senderId'));
-  await notifyUsers(recipients, event.params.messageId, event.data.get('kind') === 'announcement' ? 'Event announcement' : 'New event group message');
+  const title = event.data.get('kind') === 'announcement' ? 'Event announcement' : 'New event group message';
+  await notifyUsers(recipients, event.params.messageId, title, {
+    type: 'group', eventId: event.params.gid,
+  });
 });
+
+exports.publicEvents = onDocumentWritten(
+  { document: 'catalogues/main', region: 'asia-southeast1' },
+  async event => {
+    const before = event.data.before.get('events') ?? [];
+    const after = event.data.after.get('events');
+    if (!Array.isArray(after) || isDeepStrictEqual(before, after)) return;
+
+    await getMessaging().send({
+      topic: 'eventa_public_events',
+      notification: {
+        title: 'Event updates',
+        body: 'Open Eventa to see what changed.',
+      },
+      data: { type: 'events' },
+      android: { notification: { channelId: 'eventa_events', tag: 'eventa_events' } },
+    });
+  },
+);

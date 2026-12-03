@@ -4,6 +4,20 @@ import 'package:firebase_auth/firebase_auth.dart';
 class ChatStore {
   ChatStore(this.path);
   final String path;
+
+  static Future<String> openPrivate() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) throw StateError('Sign in first.');
+    final ref = FirebaseFirestore.instance.doc('conversations/$uid');
+    if (!(await ref.get(const GetOptions(source: Source.server))).exists) {
+      await ref.set({});
+    }
+    if (FirebaseAuth.instance.currentUser?.uid != uid) {
+      throw StateError('Account changed. Sign in again.');
+    }
+    return ref.path;
+  }
+
   CollectionReference<Map<String, dynamic>> get messages =>
       FirebaseFirestore.instance.collection('$path/messages');
   Stream<QuerySnapshot<Map<String, dynamic>>> watch() =>

@@ -6,6 +6,8 @@ import '../../../shared/ui/app_widgets.dart';
 import 'browse_page.dart';
 import '../../account/ui/account_page.dart';
 import '../../chat/ui/group_access_page.dart';
+import '../../chat/ui/messages_page.dart';
+import '../../notifications/ui/notifications_page.dart';
 import '../../schedule/ui/my_schedule_page.dart';
 
 class ExploreShell extends StatefulWidget {
@@ -59,7 +61,27 @@ class _ExploreShellState extends State<ExploreShell> {
                       label: const Text('Join group'),
                     ),
                     IconButton(
-                      tooltip: 'Account / chat with Admin',
+                      tooltip: 'Messages',
+                      onPressed: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => MessagesPage(controller: controller),
+                        ),
+                      ),
+                      icon: const Icon(Icons.chat_bubble_outline),
+                    ),
+                    IconButton(
+                      tooltip: 'Notifications',
+                      onPressed: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const NotificationsPage(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.notifications_outlined),
+                    ),
+                    IconButton(
+                      tooltip: 'Account',
                       onPressed: () => Navigator.push(
                         context,
                         MaterialPageRoute<void>(

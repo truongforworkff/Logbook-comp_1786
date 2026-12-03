@@ -42,13 +42,14 @@ class _GroupAccessPageState extends State<GroupAccessPage> {
   }
 
   Future<void> enter() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      await Navigator.push(
+    if (FirebaseAuth.instance.currentUser == null) {
+      final signedIn = await Navigator.push<bool>(
         context,
-        MaterialPageRoute<void>(builder: (_) => const AccountPage()),
+        MaterialPageRoute(
+          builder: (_) => const AccountPage(returnAfterSignIn: true),
+        ),
       );
-      return;
+      if (!mounted || signedIn != true) return;
     }
     setState(() {
       busy = true;
@@ -128,7 +129,7 @@ class _GroupAccessPageState extends State<GroupAccessPage> {
           Text(error, style: const TextStyle(color: Colors.red)),
         FilledButton(
           onPressed: busy ? null : enter,
-          child: Text(busy ? 'Opening…' : 'Open group / sign in'),
+          child: Text(busy ? 'Opening…' : 'Open group chat'),
         ),
       ],
     ),

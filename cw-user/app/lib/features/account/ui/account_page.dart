@@ -4,10 +4,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../data/account_store.dart';
 import '../../chat/ui/chat_page.dart';
+import '../../chat/data/chat_store.dart';
+import '../../notifications/ui/notifications_page.dart';
 import '../../notifications/data/push_notifications.dart';
 
 class AccountPage extends StatefulWidget {
-  const AccountPage({super.key});
+  const AccountPage({super.key, this.returnAfterSignIn = false});
+  final bool returnAfterSignIn;
   @override
   State<AccountPage> createState() => _AccountPageState();
 }
@@ -18,6 +21,7 @@ class _AccountPageState extends State<AccountPage> {
   final name = TextEditingController();
   final form = GlobalKey<FormState>();
   bool register = false, busy = false;
+  bool openingChat = false;
   String error = '';
   @override
   void dispose() {
@@ -39,6 +43,7 @@ class _AccountPageState extends State<AccountPage> {
         password.text,
         name: register ? name.text : null,
       );
+      if (mounted && widget.returnAfterSignIn) Navigator.pop(context, true);
     } on FirebaseAuthException catch (e) {
       if (mounted) setState(() => error = e.message ?? 'Could not sign in.');
     } catch (_) {
@@ -50,6 +55,30 @@ class _AccountPageState extends State<AccountPage> {
       }
     } finally {
       if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> openPrivateChat() async {
+    setState(() => openingChat = true);
+    try {
+      final path = await ChatStore.openPrivate();
+      if (!mounted) return;
+      await Navigator.push<void>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ChatPage(path: path, title: 'Chat with Admin'),
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not open private chat. Try again.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => openingChat = false);
     }
   }
 
@@ -71,70 +100,29 @@ class _AccountPageState extends State<AccountPage> {
               children: [
                 Text(
                   profile.data?.data()?['name'] as String? ??
+                      profile.data?.data()?['displayName'] as String? ??
                       user.email ??
                       'Account',
                 ),
-                Text('Role: ${profile.data?.data()?['role'] ?? 'Loading…'}'),
+                Text(
+                  'Role: ${profile.data?.data()?['role'] ?? (profile.hasData ? 'participant' : 'Loading…')}',
+                ),
                 SelectableText('User ID: ${user.uid}'),
                 const Text(
                   'A new account is a participant. Contact Admin to request a speaker or manager role.',
                 ),
                 FilledButton(
-                  onPressed: () async {
-                    try {
-                      final ref = FirebaseFirestore.instance
-                          .collection('conversations')
-                          .doc(user.uid);
-                      if (!(await ref.get()).exists) await ref.set({});
-                    } catch (_) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Could not open private chat. Check your connection and retry.',
-                            ),
-                          ),
-                        );
-                      }
-                      return;
-                    }
-                    if (!context.mounted) return;
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => ChatPage(
-                          path: 'conversations/${user.uid}',
-                          title: 'Chat with Admin',
-                        ),
-                      ),
-                    );
-                  },
+                  onPressed: openingChat ? null : openPrivateChat,
                   child: const Text('Chat privately with Admin'),
                 ),
                 OutlinedButton(
-                  onPressed: () async {
-                    try {
-                      await PushNotifications.enable();
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Notifications enabled'),
-                          ),
-                        );
-                      }
-                    } catch (_) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Could not enable notifications. Check Android permissions and Firebase configuration.',
-                            ),
-                          ),
-                        );
-                      }
-                    }
-                  },
-                  child: const Text('Enable message notifications'),
+                  onPressed: () => Navigator.push<void>(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const NotificationsPage(),
+                    ),
+                  ),
+                  child: const Text('Notifications'),
                 ),
                 TextButton(
                   onPressed: () async {

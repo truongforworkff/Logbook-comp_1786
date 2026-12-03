@@ -33,7 +33,7 @@ beforeEach(async () => {
     await setDoc(doc(context.firestore(), 'users/admin'), { name: 'Admin', role: 'admin' });
   });
 });
-test('Only authenticated Admin can sync; public catalog contains no credential', async () => {
+test('Existing Admin receipt still syncs; public catalog contains no credential', async () => {
   const db = env.authenticatedContext('admin').firestore();
   await assertSucceeds(publish(db));
   const snapshot = await assertSucceeds(getDoc(doc(db, 'catalogues/main')));
@@ -145,4 +145,31 @@ test('disabling a group blocks existing members; revoked links cannot join', asy
   await assertFails(setDoc(doc(person('bob'), 'groups/event-1/members/bob'), { invite: token }));
   await assertSucceeds(setDoc(doc(admin, 'groups/event-1'), { name: 'Event', enabled: false, managers: [] }));
   await assertFails(setDoc(doc(alice, 'groups/event-1/messages/disabled'), message('alice')));
+});
+
+test('an installed Admin with the existing key still publishes for a guest to browse', async () => {
+  const visitor = env.unauthenticatedContext().firestore();
+  await assertSucceeds(publish(visitor));
+  await assertSucceeds(getDoc(doc(visitor, 'catalogues/main')));
+  await assertFails(setDoc(doc(visitor, 'conversations/guest'), {}));
+  await assertFails(getDoc(doc(visitor, 'conversations/admin/messages/hello')));
+  await assertFails(setDoc(doc(visitor, 'users/admin/devices/guest'), { token: 'guest' }));
+});
+
+test('legacy profiles keep their schedule and cannot alter newly assigned roles', async () => {
+  const uid = 'legacy-user';
+  const email = 'legacy@example.test';
+  const olderApp = env.authenticatedContext(uid, { email }).firestore();
+  const ownProfile = doc(olderApp, 'users', uid);
+  const legacyFields = { displayName: 'Legacy user', email, updatedAt: serverTimestamp() };
+  await assertSucceeds(setDoc(ownProfile, legacyFields));
+  await assertSucceeds(setDoc(doc(olderApp, 'users', uid, 'favourites', 'event-1'),
+    { eventId: 'event-1', updatedAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(doc(olderApp, 'users', uid, 'schedule', 'session-1'),
+    { eventId: 'event-1', sessionId: 'session-1', updatedAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(doc(adminDb(), 'users', uid), { role: 'manager' }, { merge: true }));
+  await assertSucceeds(setDoc(ownProfile, legacyFields, { merge: true }));
+  await assertFails(setDoc(ownProfile, legacyFields));
+  await assertFails(setDoc(ownProfile, { role: 'admin' }, { merge: true }));
+  assert.equal((await getDoc(ownProfile)).get('role'), 'manager');
 });

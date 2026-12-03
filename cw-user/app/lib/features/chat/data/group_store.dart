@@ -12,7 +12,10 @@ class GroupStore {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw StateError('Sign in first.');
     final db = FirebaseFirestore.instance;
-    final group = await db.collection('groups').doc(id).get();
+    final group = await db
+        .collection('groups')
+        .doc(id)
+        .get(const GetOptions(source: Source.server));
     final data = group.data();
     if (data == null || data['enabled'] != true) {
       throw StateError('The event group is not enabled.');
@@ -28,6 +31,15 @@ class GroupStore {
       if (token == null) {
         throw StateError(
           'Ask the organiser for an invitation link or QR code.',
+        );
+      }
+      final invite = await db
+          .collection('invites')
+          .doc(token)
+          .get(const GetOptions(source: Source.server));
+      if (invite.data()?['groupId'] != id) {
+        throw StateError(
+          'This invitation is no longer valid. Ask the organiser for a new link.',
         );
       }
       await member.set({'invite': token});

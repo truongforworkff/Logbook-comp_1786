@@ -16,19 +16,24 @@ class AccountSession {
       if (generation != _generation) return;
       _profile = null;
       if (user == null) return;
+      var restoredAlerts = false;
       _profile = FirebaseFirestore.instance
           .collection('users')
           .doc(user.uid)
-          .snapshots()
+          .snapshots(includeMetadataChanges: true)
           .listen((profile) {
+            if (generation != _generation || profile.metadata.isFromCache) {
+              return;
+            }
             if (profile.data()?['role'] == 'admin') {
               unawaited(
                 PushNotifications.signOut().catchError(
                   (Object _) => FirebaseAuth.instance.signOut(),
                 ),
               );
-            } else if (profile.exists) {
-              unawaited(PushNotifications.resume());
+            } else if (profile.exists && !restoredAlerts) {
+              restoredAlerts = true;
+              unawaited(PushNotifications.resume(user.uid));
             }
           }, onError: (Object _) {});
     });

@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -20,7 +21,7 @@ class _ChatPageState extends State<ChatPage> {
   final input = TextEditingController();
   late final openedUid = FirebaseAuth.instance.currentUser?.uid;
   late final store = ChatStore(widget.path);
-  late final stream = store.watch();
+  late Stream<QuerySnapshot<Map<String, dynamic>>> stream = store.watch();
   bool sending = false, announcement = false;
   String error = '';
   @override
@@ -37,7 +38,10 @@ class _ChatPageState extends State<ChatPage> {
     });
     try {
       await store.send(input.text, announcement: announcement);
-      input.clear();
+      if (mounted) {
+        input.clear();
+        setState(() => announcement = false);
+      }
     } catch (_) {
       if (mounted) {
         setState(
@@ -67,9 +71,29 @@ class _ChatPageState extends State<ChatPage> {
                 stream: stream,
                 builder: (context, snapshot) {
                   if (snapshot.hasError) {
-                    return const Center(
-                      child: Text(
-                        'Messages unavailable. Sign in and check your group membership.',
+                    final denied =
+                        snapshot.error is FirebaseException &&
+                        (snapshot.error as FirebaseException).code ==
+                            'permission-denied';
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              denied
+                                  ? 'This conversation is unavailable. Check that you still have access.'
+                                  : 'Could not load messages. Check your connection.',
+                              textAlign: TextAlign.center,
+                            ),
+                            TextButton(
+                              onPressed: () =>
+                                  setState(() => stream = store.watch()),
+                              child: const Text('Try again'),
+                            ),
+                          ],
+                        ),
                       ),
                     );
                   }
@@ -112,7 +136,19 @@ class _ChatPageState extends State<ChatPage> {
                                 ),
                                 SelectableText(m['text'] as String? ?? ''),
                                 if (docs[i].metadata.hasPendingWrites)
-                                  const Text('Sending…'),
+                                  const Text('Sending…')
+                                else if (m['sentAt'] case final Timestamp time)
+                                  Text(
+                                    MaterialLocalizations.of(context)
+                                        .formatTimeOfDay(
+                                          TimeOfDay.fromDateTime(
+                                            time.toDate().toLocal(),
+                                          ),
+                                        ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
+                                  ),
                               ],
                             ),
                           ),

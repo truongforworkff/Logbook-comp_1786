@@ -23,6 +23,31 @@ Future<AgendaController> start(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('guest can find messages and public notification settings', (
+    tester,
+  ) async {
+    final controller = await start(tester);
+    await tester.tap(find.byTooltip('Messages'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chat with Admin'), findsOneWidget);
+    expect(find.text('Join event group'), findsOneWidget);
+    expect(
+      find.text('Sign in to send messages or join an event group.'),
+      findsOneWidget,
+    );
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+    expect(find.text('Public event updates'), findsOneWidget);
+    expect(
+      find.text('Sign in for Admin replies and group messages'),
+      findsOneWidget,
+    );
+    controller.dispose();
+  });
+
   testWidgets('featured excludes completed events, all keeps them', (
     tester,
   ) async {
