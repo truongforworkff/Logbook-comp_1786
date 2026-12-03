@@ -7,7 +7,8 @@ import '../../chat/ui/chat_page.dart';
 import '../../notifications/data/push_notifications.dart';
 
 class AccountPage extends StatefulWidget {
-  const AccountPage({super.key});
+  const AccountPage({super.key, this.returnAfterSignIn = false});
+  final bool returnAfterSignIn;
   @override
   State<AccountPage> createState() => _AccountPageState();
 }
@@ -39,6 +40,7 @@ class _AccountPageState extends State<AccountPage> {
         password.text,
         name: register ? name.text : null,
       );
+      if (mounted && widget.returnAfterSignIn) Navigator.pop(context, true);
     } on FirebaseAuthException catch (e) {
       if (mounted) setState(() => error = e.message ?? 'Could not sign in.');
     } catch (_) {
@@ -60,6 +62,10 @@ class _AccountPageState extends State<AccountPage> {
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, auth) {
         final user = auth.data;
+        if (auth.connectionState == ConnectionState.waiting ||
+            (user != null && busy)) {
+          return const Center(child: CircularProgressIndicator());
+        }
         if (user != null) {
           return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
             stream: FirebaseFirestore.instance

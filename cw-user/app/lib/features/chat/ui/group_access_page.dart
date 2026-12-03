@@ -29,7 +29,7 @@ class _GroupAccessPageState extends State<GroupAccessPage> {
   @override
   void initState() {
     super.initState();
-    if (widget.inviteToken != null) {
+    if (widget.inviteToken != null && widget.eventId != null) {
       input.text =
           'eventa://event/${Uri.encodeComponent(widget.eventId!)}?invite=${widget.inviteToken}';
     }
@@ -42,13 +42,15 @@ class _GroupAccessPageState extends State<GroupAccessPage> {
   }
 
   Future<void> enter() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      await Navigator.push(
+    if (busy) return;
+    if (FirebaseAuth.instance.currentUser == null) {
+      final signedIn = await Navigator.push<bool>(
         context,
-        MaterialPageRoute<void>(builder: (_) => const AccountPage()),
+        MaterialPageRoute(
+          builder: (_) => const AccountPage(returnAfterSignIn: true),
+        ),
       );
-      return;
+      if (!mounted || signedIn != true) return;
     }
     setState(() {
       busy = true;
@@ -56,6 +58,9 @@ class _GroupAccessPageState extends State<GroupAccessPage> {
     });
     try {
       final invite = EventInvite.parse(input.text);
+      if (input.text.trim().isNotEmpty && invite == null) {
+        throw StateError('Paste a valid event invitation link.');
+      }
       final id = invite?.eventId ?? widget.eventId;
       if (id == null) throw StateError('Paste a valid event invitation link.');
       if (widget.eventId != null && id != widget.eventId) {

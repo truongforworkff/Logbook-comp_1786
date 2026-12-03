@@ -6,7 +6,7 @@ Project đang dùng **Flutter 3.47.4 / Dart 3.13**, giao diện Flutter widgets 
 ## Chức năng
 
 - Danh sách event/session đọc trực tiếp từ Firestore, ảnh bìa tùy chọn và chủ đề.
-- Tìm tên không phân biệt dấu/hoa thường; lọc ngày, tháng và chủ đề.
+- Tìm tên không phân biệt dấu/hoa thường; lọc theo chủ đề, chọn ngày hoặc bất kỳ tháng nào có sự kiện. Với sự kiện nhiều ngày, kết quả bao gồm mọi ngày và tháng thuộc khoảng diễn ra. Xóa tìm kiếm và toàn bộ bộ lọc bằng một thao tác.
 - Chi tiết event có timeline session, chi tiết session chỉ đọc.
 - Thêm/bỏ yêu thích từ danh sách hoặc chi tiết; trang Yêu thích riêng, lưu trên thiết bị.
 - Navigator xử lý Back, sheet chủ đề và lịch chọn ngày theo giao diện sáng/xanh đã chốt.

@@ -10,11 +10,17 @@ import com.comp1786.room.features.events.data.local.EventDatabase;
 import com.comp1786.room.features.sessions.data.local.SessionDao;
 import com.comp1786.room.features.sessions.data.model.Session;
 import com.comp1786.room.features.sessions.ui.editor.SessionEditorActivity;
+import com.comp1786.room.testing.AdminEmulatorSession;
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class SessionScreenTest {
     private long eventId;
+    @Before public void signIn() throws Exception { AdminEmulatorSession.signIn(); }
+    @After public void signOut() { AdminEmulatorSession.signOut(); }
+
     @Test public void invalidInputThenCreateEditAndDelete() throws Exception {
         Instrumentation test = InstrumentationRegistry.getInstrumentation();
         Context context = test.getTargetContext();

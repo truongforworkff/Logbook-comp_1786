@@ -163,7 +163,7 @@ Kiểm chứng 20/11/2026: build APK, 15 unit test và lint đạt (0 lỗi, cò
 
 ## Accounts, roles and communication (01/12/2026)
 
-- `features/account/ui/LoginActivity.java` ↔ `res/layout/account_login_screen.xml`: email/password sign-in and server role verification. `features/account/logic/AdminAccess.java` guards all Admin activities through `EventaApplication`.
+- `features/account/ui/LoginActivity.java` ↔ `res/layout/account_login_screen.xml`: email/password sign-in, field-level validation, loading feedback, and server role verification. `features/account/logic/AdminAccess.java` guards all Admin activities through `EventaApplication`.
 - `features/chat/ui/CommunicationHubActivity.java` ↔ `communication_hub_screen.xml`: private inbox and account roles.
 - `features/chat/ui/ChatActivity.java` ↔ `chat_screen.xml`: messages and announcements; `features/chat/data/ChatRepository.java` handles Firestore queries and writes.
 - `features/chat/ui/GroupSettingsActivity.java` ↔ `group_settings_screen.xml`: optional group, assigned managers, invitation rotation, QR and sharing. `features/chat/data/CommunicationRepository.java` handles group/invitation/account writes.
@@ -171,3 +171,9 @@ Kiểm chứng 20/11/2026: build APK, 15 unit test và lint đạt (0 lỗi, cò
 - `features/events/ui/details/EventDetails.java` ↔ `event_details_screen.xml`: opens the group settings for the event public ID.
 
 No Room schema change; existing event/session data stays in place. See root `COMMUNICATION.md` for required Firebase setup and tests.
+
+## Waitlist
+
+- `waitlist_screen.xml` ↔ `features/waitlist/ui/WaitlistActivity.java`: trạng thái mở/đóng, người đang chờ và xác nhận duyệt người tiếp theo.
+- `features/waitlist/data/WaitlistRepository.java`: truy vấn các mục đang chờ theo thời gian đăng ký và duyệt theo transaction. Lối vào nằm trong `event_details_screen.xml` ↔ `EventDetails.java`.
+- Firestore lưu `waitlists/{eventPublicId}/entries/{uid}`. Không sửa Room. Rules và index nằm trong `cloud/firebase`.

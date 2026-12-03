@@ -10,11 +10,17 @@ import android.content.Intent;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import com.comp1786.room.testing.AdminEmulatorSession;
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import static org.junit.Assert.*;
 @RunWith(AndroidJUnit4.class)
 public class DesignScreenshotTest {
+    @Before public void signIn() throws Exception { AdminEmulatorSession.signIn(); }
+    @After public void signOut() { AdminEmulatorSession.signOut(); }
+
     @Test public void homeAndCreateScreensRenderWithRealDatabase() throws Exception {
         Instrumentation instrumentation=InstrumentationRegistry.getInstrumentation();
         Context context=instrumentation.getTargetContext();

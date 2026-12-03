@@ -10,6 +10,7 @@ import 'session_details_page.dart';
 import 'event_cover.dart';
 import '../../chat/ui/group_access_page.dart';
 import 'unavailable_page.dart';
+import '../../waitlist/ui/waitlist_page.dart';
 
 class EventDetailsPage extends StatelessWidget {
   const EventDetailsPage({
@@ -128,6 +129,22 @@ class EventDetailsPage extends StatelessWidget {
                     ),
                   ),
                 ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                key: const Key('event-waitlist'),
+                icon: const Icon(Icons.hourglass_empty),
+                label: const Text('Event waitlist'),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => WaitlistPage(
+                      eventId: event.id,
+                      eventName: event.name,
+                      eventEnded: event.hasEnded(DateTime.now()),
+                    ),
+                  ),
+                ),
+              ),
               const SizedBox(height: 24),
               Text(
                 'About this event',

@@ -26,6 +26,10 @@ jobs:
           cache-read-only: false
       - run: ./gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug
         working-directory: cw-admin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eventa-admin-debug
+          path: cw-admin/app/build/outputs/apk/debug/app-debug.apk
       - name: Enable emulator acceleration
         run: sudo chmod 666 /dev/kvm
       - name: Verify screens and SQLite on emulator
@@ -36,16 +40,19 @@ jobs:
           profile: pixel_3a
           disable-animations: true
           script: |
-            npx --yes firebase-tools@14.17.0 emulators:exec --only firestore --project demo-eventa --config cloud/firebase/firebase.test.json "npm --prefix cloud/firebase test && ./cw-admin/gradlew -p cw-admin connectedDebugAndroidTest"
-            adb pull /data/local/tmp/eventa-screenshots screenshots
+            status=0; npx --yes firebase-tools@14.17.0 emulators:exec --only firestore,auth --project demo-eventa --config cloud/firebase/firebase.test.json "npm --prefix cloud/firebase test && npm --prefix cloud/firebase run test:flows && npm --prefix cloud/firebase run test:notifications && ./cw-admin/gradlew -p cw-admin connectedDebugAndroidTest" || status=$?; adb pull /data/local/tmp/eventa-screenshots screenshots || true; exit "$status"
       - name: Upload UI screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: eventa-ui-screenshots
           path: screenshots/
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+          if-no-files-found: warn
+      - name: Upload instrumentation reports
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: eventa-admin-debug
-          path: cw-admin/app/build/outputs/apk/debug/app-debug.apk
+          name: eventa-admin-test-reports
+          path: |
+            cw-admin/app/build/outputs/androidTest-results/connected/
+            cw-admin/app/build/reports/androidTests/connected/

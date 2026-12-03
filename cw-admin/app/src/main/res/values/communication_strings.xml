@@ -16,6 +16,10 @@
     <string name="group_rotate_link">Create / replace invitation link</string>
     <string name="group_qr">Event invitation QR code</string>
     <string name="group_share">Share link</string>
+    <string name="account_admin_intro">Sign in with your administrator account to manage events and agendas.</string>
+    <string name="account_invalid_email">Enter a valid email address.</string>
+    <string name="account_password_required">Enter your password.</string>
+    <string name="account_signing_in">Signing in…</string>
     <string name="account_login_error">Could not sign in. Check your credentials, connection and Admin access.</string>
     <string name="communication_failed">Could not load or save. Check connection and permissions.</string>
     <string name="communication_saved">Saved</string>

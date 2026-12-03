@@ -35,7 +35,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('category-filter')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('category-Technology')));
+    final technology = find.byKey(const Key('category-Technology'));
+    await tester.ensureVisible(technology);
+    await tester.tap(technology);
     await tester.pumpAndSettle();
     expect(find.text('2 events'), findsOneWidget);
     await binding.takeScreenshot('02-category-no-image');
@@ -44,7 +46,18 @@ void main() {
     await tester.tap(find.byKey(const Key('category-')));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('month-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('November 2026'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('date-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.text('17'),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Show events'));
     await tester.pumpAndSettle();

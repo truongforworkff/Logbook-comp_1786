@@ -60,17 +60,33 @@ class _BrowsePageState extends State<BrowsePage> {
       month.isNotEmpty ||
       category.isNotEmpty;
 
-  void _clearFilters() => setState(() {
-    query.clear();
-    date = null;
-    month = category = '';
-  });
+  void _clearSearch() {
+    FocusScope.of(context).unfocus();
+    setState(query.clear);
+  }
+
+  void _clearFilters() {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      query.clear();
+      date = null;
+      month = category = '';
+    });
+  }
+
+  void _selectMonth(String value) {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      month = value;
+      date = null;
+    });
+  }
 
   Future<void> _pickDate() async {
     FocusScope.of(context).unfocus();
-    final available = findEvents(widget.controller.events);
+    final today = DateUtils.dateOnly(DateTime.now());
     final initial =
-        date ?? (available.isEmpty ? DateTime.now() : available.first.date);
+        date ?? (month.isEmpty ? today : DateTime.parse('$month-01'));
     final result = await showDatePicker(
       context: context,
       initialDate: initial,
@@ -131,10 +147,8 @@ class _BrowsePageState extends State<BrowsePage> {
       category: category,
       saved: widget.savedOnly ? controller.saved : null,
     );
-    return ListView(
-      key: PageStorageKey(widget.savedOnly ? 'saved-browse' : 'explore-browse'),
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 26),
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _intro(context),
         if (!widget.savedOnly) ...[
@@ -158,7 +172,7 @@ class _BrowsePageState extends State<BrowsePage> {
           ),
         ],
         if (!noSaved) ...[
-          const SizedBox(height: 22),
+          const SizedBox(height: 14),
           TextField(
             key: const Key('event-search'),
             controller: query,
@@ -182,7 +196,7 @@ class _BrowsePageState extends State<BrowsePage> {
                   : IconButton(
                       key: const Key('clear-search'),
                       tooltip: 'Clear search',
-                      onPressed: () => setState(query.clear),
+                      onPressed: _clearSearch,
                       icon: const Icon(Icons.close, size: 19),
                     ),
               contentPadding: const EdgeInsets.symmetric(
@@ -197,35 +211,15 @@ class _BrowsePageState extends State<BrowsePage> {
           ),
           const SizedBox(height: 11),
           _filters(events),
-          const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton(
-              key: const Key('category-filter'),
-              onPressed: _pickCategory,
-              style: OutlinedButton.styleFrom(
-                backgroundColor: category.isEmpty
-                    ? Colors.white
-                    : AppColors.blue,
-                foregroundColor: category.isEmpty
-                    ? AppColors.muted
-                    : Colors.white,
-                minimumSize: const Size(0, 42),
-                padding: const EdgeInsets.symmetric(horizontal: 13),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    categoryLabel(category),
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  const SizedBox(width: 18),
-                  const Icon(Icons.keyboard_arrow_down, size: 16),
-                ],
+          if (filtered)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: const Key('clear-filters'),
+                onPressed: _clearFilters,
+                child: const Text('Clear filters'),
               ),
             ),
-          ),
         ],
         const SizedBox(height: 14),
         Row(
@@ -256,17 +250,33 @@ class _BrowsePageState extends State<BrowsePage> {
           ],
         ),
         const SizedBox(height: 15),
-        for (final event in results)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 15),
-            child: EventCard(
-              event: event,
-              controller: controller,
-              onOpen: () => _open(event),
-            ),
-          ),
-        if (results.isEmpty) _empty(noSaved),
       ],
+    );
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: ListView.builder(
+          key: PageStorageKey(
+            widget.savedOnly ? 'saved-browse' : 'explore-browse',
+          ),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 26),
+          itemCount: results.isEmpty ? 2 : results.length + 1,
+          itemBuilder: (context, index) {
+            if (index == 0) return header;
+            if (results.isEmpty) return _empty(noSaved);
+            final event = results[index - 1];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 15),
+              child: EventCard(
+                event: event,
+                controller: controller,
+                onOpen: () => _open(event),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -312,75 +322,26 @@ class _BrowsePageState extends State<BrowsePage> {
               'Find events and plan what to attend.',
               style: TextStyle(color: AppColors.muted),
             ),
-            const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.line),
-              ),
-              child: const Row(
-                children: [
-                  Icon(
-                    Icons.auto_awesome_outlined,
-                    color: AppColors.blue,
-                    size: 22,
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Explore by topic',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        SizedBox(height: 3),
-                        Text(
-                          'AI, technology and design.',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: AppColors.muted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.north_east, color: AppColors.muted, size: 15),
-                ],
-              ),
-            ),
           ],
         );
 
   Widget _filters(List<EventInfo> events) {
-    final months = events.map((event) => monthKey(event.date)).toSet().toList()
-      ..sort();
+    final months = eventMonths(events);
+    final localizations = MaterialLocalizations.of(context);
+    String monthLabel(String value) =>
+        localizations.formatMonthYear(DateTime.parse('$value-01'));
     return Wrap(
-      spacing: 7,
-      runSpacing: 7,
+      spacing: 8,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         _chip(
-          'All dates',
-          date == null && month.isEmpty,
-          () => setState(() {
-            date = null;
-            month = '';
-          }),
+          category.isEmpty ? 'All topics' : categoryLabel(category),
+          category.isNotEmpty,
+          _pickCategory,
+          icon: Icons.tune,
+          key: const Key('category-filter'),
         ),
-        for (final value in months.take(2))
-          _chip(
-            MaterialLocalizations.of(context).formatMonthYear(DateTime.parse('$value-01')),
-            month == value && date == null,
-            () => setState(() {
-              month = value;
-              date = null;
-            }),
-          ),
         _chip(
           date == null ? 'Choose date' : shortDate(date!),
           date != null,
@@ -388,6 +349,23 @@ class _BrowsePageState extends State<BrowsePage> {
           icon: Icons.calendar_today_outlined,
           key: const Key('date-filter'),
         ),
+        if (months.isNotEmpty || month.isNotEmpty)
+          PopupMenuButton<String>(
+            key: const Key('month-filter'),
+            tooltip: 'Filter by month',
+            initialValue: month,
+            onOpened: () => FocusScope.of(context).unfocus(),
+            onSelected: _selectMonth,
+            itemBuilder: (context) => [
+              const PopupMenuItem(value: '', child: Text('All months')),
+              for (final value in months)
+                PopupMenuItem(value: value, child: Text(monthLabel(value))),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+              child: Text(month.isEmpty ? 'By month' : monthLabel(month)),
+            ),
+          ),
       ],
     );
   }
@@ -402,7 +380,7 @@ class _BrowsePageState extends State<BrowsePage> {
     key: key,
     onPressed: onTap,
     style: OutlinedButton.styleFrom(
-      minimumSize: const Size(0, 42),
+      minimumSize: const Size(0, 44),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       backgroundColor: selected ? AppColors.blue : Colors.white,
       foregroundColor: selected ? Colors.white : AppColors.muted,
@@ -467,7 +445,7 @@ class _BrowsePageState extends State<BrowsePage> {
                 ? 'Explore events'
                 : featuredOnly && !filtered
                 ? 'View all'
-                : 'Clear filters',
+                : 'Reset search and filters',
           ),
         ),
       ],

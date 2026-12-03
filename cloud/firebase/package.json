@@ -3,7 +3,9 @@
   "private": true,
   "scripts": {
     "test": "node --test test/firestore.test.mjs",
-    "test:notifications": "node --test test/notifications.test.mjs"
+    "test:notifications": "node --test test/notifications.test.mjs",
+    "demo:seed": "node demo/seed.mjs",
+    "test:flows": "node --test test/demo_flows.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "5.0.0",

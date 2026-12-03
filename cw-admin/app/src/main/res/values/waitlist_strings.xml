@@ -1,0 +1,16 @@
+<resources>
+    <string name="waitlist_title">Event waitlist</string>
+    <string name="waitlist_back">Back</string>
+    <string name="waitlist_open">Open waitlist</string>
+    <string name="waitlist_close">Close waitlist</string>
+    <string name="waitlist_approve_next">Approve next person</string>
+    <string name="waitlist_approve">Approve</string>
+    <string name="waitlist_loading">Loading waitlist…</string>
+    <string name="waitlist_accepting">Accepting new requests.</string>
+    <string name="waitlist_closed">Not accepting new requests.</string>
+    <string name="waitlist_empty">No one is waiting.</string>
+    <string name="waitlist_error">Could not load or update the waitlist. Check your connection and try again.</string>
+    <string name="waitlist_entry_number">%1$d. %2$s</string>
+    <string name="waitlist_approve_confirm">Approve %1$s to attend?</string>
+    <string name="waitlist_approval_changed">The request changed or could not be approved. Check the queue and try again.</string>
+</resources>

@@ -17,13 +17,13 @@ class AccountStore {
     final user = credential.user!;
     try {
       final ref = db.collection('users').doc(user.uid);
-      var snapshot = await ref.get();
+      var snapshot = await ref.get(const GetOptions(source: Source.server));
       if (!snapshot.exists) {
         await ref.set({
           'name': (name ?? email.split('@').first).trim(),
           'role': 'participant',
         });
-        snapshot = await ref.get();
+        snapshot = await ref.get(const GetOptions(source: Source.server));
       }
       if (snapshot.data()?['role'] == 'admin') {
         await auth.signOut();

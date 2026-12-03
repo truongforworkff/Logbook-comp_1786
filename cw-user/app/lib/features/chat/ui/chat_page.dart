@@ -30,14 +30,18 @@ class _ChatPageState extends State<ChatPage> {
   }
 
   Future<void> send() async {
-    if (sending || input.text.trim().isEmpty) return;
+    if (sending ||
+        input.text.trim().isEmpty ||
+        FirebaseAuth.instance.currentUser?.uid != openedUid) {
+      return;
+    }
     setState(() {
       sending = true;
       error = '';
     });
     try {
       await store.send(input.text, announcement: announcement);
-      input.clear();
+      if (mounted) input.clear();
     } catch (_) {
       if (mounted) {
         setState(

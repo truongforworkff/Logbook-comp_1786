@@ -28,12 +28,6 @@ class _InviteListenerState extends State<InviteListener> {
   @override
   void initState() {
     super.initState();
-    links
-        .getInitialLink()
-        .then((uri) {
-          if (uri != null) open(uri);
-        })
-        .catchError((Object _) {});
     subscription = links.uriLinkStream.listen(open, onError: (Object _) {});
   }
 
@@ -56,6 +50,7 @@ class _InviteListenerState extends State<InviteListener> {
       }
       last = null;
     });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   @override

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:eventa_user/features/agenda/data/event_info.dart';
 import 'package:eventa_user/features/agenda/logic/agenda_controller.dart';
 import 'package:eventa_user/features/agenda/logic/event_search.dart';
 import 'package:eventa_user/features/favourites/logic/favourite_codec.dart';
@@ -52,6 +53,23 @@ void main() {
     expect(findEvents(events, query: "%_'"), isEmpty);
     expect(findEvents(events, query: '  ').length, 5);
     expect(findEvents(events).first.id, 'gtc-dc-2026');
+  });
+  test('calendar filters include all days and months spanned by an event', () {
+    final conference = EventInfo.fromJson({
+      'id': 'cross-month',
+      'name': 'Conference',
+      'date': '2026-11-30',
+      'endDate': '2026-12-02',
+      'location': 'Campus',
+      'organiser': 'Team',
+      'type': 'Conference',
+      'status': 'Upcoming',
+    });
+    expect(eventMonths([conference]), ['2026-12', '2026-11']);
+    expect(findEvents([conference], month: '2026-12'), [conference]);
+    expect(findEvents([conference], date: DateTime(2026, 12, 2)), [conference]);
+    expect(findEvents([conference], date: DateTime(2026, 12, 3)), isEmpty);
+    expect(findEvents([conference], month: '2027-01'), isEmpty);
   });
   test(
     'legacy native favourite JSON is retained and invalid IDs are ignored',

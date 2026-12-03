@@ -58,6 +58,25 @@ void main() {
   });
 
   testWidgets(
+    'all months are available and filters can be cleared in one tap',
+    (tester) async {
+      final controller = await start(tester);
+      await tester.tap(find.byKey(const Key('month-filter')));
+      await tester.pumpAndSettle();
+      expect(find.text('November 2026'), findsOneWidget);
+      expect(find.text('October 2026'), findsOneWidget);
+      await tester.tap(find.text('March 2026'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 event'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('clear-filters')));
+      await tester.pumpAndSettle();
+      expect(find.text('5 events'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      controller.dispose();
+    },
+  );
+
+  testWidgets(
     'favourite, detail and inline session route retain the same event',
     (tester) async {
       final controller = await start(tester);

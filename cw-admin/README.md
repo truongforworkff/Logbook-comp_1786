@@ -17,7 +17,13 @@ Mở thư mục **cw-admin** bằng Android Studio, không mở logbook. Dùng J
 
 Windows: `gradlew.bat assembleDebug testDebugUnitTest lintDebug`
 macOS/Linux: `./gradlew assembleDebug testDebugUnitTest lintDebug`
-Chỉ kiểm tra database trên emulator thử riêng (lệnh này có thể tự gỡ app): `./gradlew connectedDebugAndroidTest`.
+Chỉ chạy instrumentation trên Android emulator thử riêng, không dùng thiết bị có dữ liệu thật. Chạy từ thư mục gốc repository, với Java, Android SDK, Node và Android emulator đã sẵn sàng:
+
+```sh
+npx --yes firebase-tools@14.17.0 emulators:exec --only firestore,auth --project demo-eventa --config cloud/firebase/firebase.test.json "./cw-admin/gradlew -p cw-admin connectedDebugAndroidTest"
+```
+
+Instrumentation trỏ Firebase mặc định về project mô phỏng `demo-eventa` và tạo tài khoản Admin riêng cho test UI. Bản APK thông thường không đổi cấu hình Firebase. GitHub Actions lưu APK sau khi build thành công và lưu báo cáo instrumentation kể cả khi test lỗi.
 
 APK debug ở app/build/outputs/apk/debug/app-debug.apk. Workflow GitHub CW Admin kiểm tra build/unit test/lint; kiểm thử database trên thiết bị là bài instrumentation riêng.
 
