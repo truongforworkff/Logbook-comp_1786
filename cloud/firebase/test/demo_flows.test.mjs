@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {deleteApp} from 'firebase/app';
 import {signInWithEmailAndPassword} from 'firebase/auth';
 import {
-  collection, deleteDoc, doc, documentId, getDoc, getDocs, orderBy, query,
-  serverTimestamp, setDoc, updateDoc, where, writeBatch,
+  collection, doc, getDoc, getDocs, orderBy, query,
+  serverTimestamp, setDoc, updateDoc, writeBatch,
 } from 'firebase/firestore';
 import {closedEventId, connect, demoEmail, demoPassword, eventId, invite, seedDemo} from '../demo/seed.mjs';
 
@@ -13,8 +13,6 @@ const message = (uid, text, kind = 'message') => ({
   senderId: uid, text, kind, sentAt: serverTimestamp(),
 });
 const groupPath = (segment, id) => ['groups', eventId, segment, id];
-const queueEntry = (client, uid = client.uid, event = eventId) =>
-  doc(client.db, 'waitlists', event, 'entries', uid);
 const denied = promise => assert.rejects(promise, {code: 'permission-denied'});
 
 before(async () => {
@@ -72,29 +70,4 @@ test('private conversation: participant sees Admin reply and third party cannot 
   const updates = await getDocs(query(collection(participant.db, ...path), orderBy('sentAt')));
   assert.ok(updates.docs.some(snapshot => snapshot.data().senderId === admin.uid));
   await denied(getDoc(doc(speaker.db, ...path, 'demo-reply')));
-});
-
-test('waitlist: open, join in order, leave, close, approve next, and read own status', async () => {
-  const {admin, participant, speaker, guest, public: visitor} = clients;
-  const entry = name => ({name, status: 'waiting', queuedAt: serverTimestamp()});
-  await denied(setDoc(queueEntry(participant, participant.uid, closedEventId), entry('Linh Nguyen')));
-  await denied(setDoc(queueEntry(visitor, participant.uid), entry('Linh Nguyen')));
-  await setDoc(queueEntry(participant), entry('Linh Nguyen'));
-  await setDoc(queueEntry(speaker), entry('Minh Tran'));
-  await setDoc(queueEntry(guest), entry('Vy Le'));
-  await deleteDoc(queueEntry(guest));
-  await denied(setDoc(queueEntry(participant), entry('Linh Nguyen')));
-  await denied(updateDoc(queueEntry(participant), {status: 'approved', approvedAt: serverTimestamp()}));
-  await denied(getDoc(queueEntry(participant, speaker.uid)));
-  await denied(getDocs(collection(participant.db, 'waitlists', eventId, 'entries')));
-  const pending = query(collection(admin.db, 'waitlists', eventId, 'entries'),
-    where('status', '==', 'waiting'), orderBy('queuedAt'), orderBy(documentId()));
-  assert.deepEqual((await getDocs(pending)).docs.map(record => record.id), [participant.uid, speaker.uid]);
-  await updateDoc(doc(admin.db, 'waitlists', eventId), {open: false});
-  await denied(setDoc(queueEntry(guest), entry('Vy Le')));
-  const next = (await getDocs(pending)).docs[0];
-  await updateDoc(next.ref, {status: 'approved', approvedAt: serverTimestamp()});
-  assert.equal((await getDoc(queueEntry(participant))).data().status, 'approved');
-  assert.deepEqual((await getDocs(pending)).docs.map(record => record.id), [speaker.uid]);
-  await denied(deleteDoc(queueEntry(participant)));
 });

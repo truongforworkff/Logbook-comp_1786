@@ -142,8 +142,6 @@ export async function seedDemo({populateExampleActivity = true} = {}) {
     });
     const inviteDoc = doc(admin, 'invites', invite);
     if (!(await getDoc(inviteDoc)).exists()) await setDoc(inviteDoc, {groupId: eventId});
-    await setDoc(doc(admin, 'waitlists', eventId), {open: true});
-    await setDoc(doc(admin, 'waitlists', closedEventId), {open: false});
 
     const participant = clients.participant;
     const conversation = doc(participant.db, 'conversations', participant.uid);
@@ -170,11 +168,6 @@ export async function seedDemo({populateExampleActivity = true} = {}) {
       if (!(await getDoc(announcement)).exists()) {
         await setDoc(announcement, {senderId: manager.uid, text: 'Welcome! Bring a laptop to the workshop.',
           kind: 'announcement', sentAt: serverTimestamp()});
-      }
-      const guest = clients.guest;
-      const waiting = doc(guest.db, 'waitlists', eventId, 'entries', guest.uid);
-      if (!(await getDoc(waiting)).exists()) {
-        await setDoc(waiting, {name: 'Vy Le', status: 'waiting', queuedAt: serverTimestamp()});
       }
     }
 

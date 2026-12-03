@@ -222,7 +222,6 @@
         android:paddingTop="12dp"
         android:paddingBottom="20dp">
         <Button android:id="@+id/groupAction" android:layout_width="match_parent" android:layout_height="48dp" android:text="@string/event_groups"/>
-        <Button android:id="@+id/waitlistAction" android:layout_width="match_parent" android:layout_height="48dp" android:text="@string/waitlist_title"/>
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/editAction"
             android:layout_width="match_parent"
