@@ -1,0 +1,8 @@
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#38FFFFFF">
+    <item>
+        <selector>
+            <item android:state_enabled="false" android:drawable="@drawable/soft_surface" />
+            <item android:drawable="@drawable/primary_button" />
+        </selector>
+    </item>
+</ripple>

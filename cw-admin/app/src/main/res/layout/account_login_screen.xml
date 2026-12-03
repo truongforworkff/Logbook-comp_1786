@@ -1,9 +1,41 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="28dp">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/admin_sign_in" android:textSize="26sp" android:textStyle="bold" />
-        <EditText android:id="@+id/email" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:hint="@string/account_email" android:inputType="textEmailAddress" android:autofillHints="emailAddress" />
-        <EditText android:id="@+id/password" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:hint="@string/account_password" android:inputType="textPassword" android:autofillHints="password" />
-        <TextView android:id="@+id/error" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" />
-        <Button android:id="@+id/signIn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/admin_sign_in" />
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/canvas"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:focusableInTouchMode="true"
+        android:padding="24dp">
+
+        <TextView style="@style/CommunicationHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/admin_workspace" android:textColor="@color/rose" android:layout_marginBottom="10dp" />
+        <TextView style="@style/CommunicationTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/admin_sign_in" android:accessibilityHeading="true" />
+        <TextView style="@style/CommunicationBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/admin_login_intro" android:layout_marginTop="8dp" android:layout_marginBottom="20dp" />
+
+        <LinearLayout style="@style/CommunicationCard">
+            <EditText
+                android:id="@+id/email"
+                style="@style/CommunicationField"
+                android:hint="@string/account_email"
+                android:inputType="textEmailAddress"
+                android:imeOptions="actionNext"
+                android:autofillHints="emailAddress" />
+
+            <EditText
+                android:id="@+id/password"
+                style="@style/CommunicationField"
+                android:layout_marginTop="12dp"
+                android:hint="@string/account_password"
+                android:inputType="textPassword"
+                android:imeOptions="actionDone"
+                android:autofillHints="password" />
+
+            <TextView style="@style/CommunicationBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/error" android:layout_marginTop="10dp" android:visibility="gone" android:accessibilityLiveRegion="polite" />
+            <Button android:id="@+id/sign_in" style="@style/CommunicationPrimary" android:text="@string/admin_sign_in" android:layout_marginTop="16dp" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

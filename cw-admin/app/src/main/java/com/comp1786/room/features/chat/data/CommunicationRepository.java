@@ -16,6 +16,10 @@ public final class CommunicationRepository {
         return db.collection("invites").whereEqualTo("groupId", eventId);
     }
 
+    public Query managers() {
+        return db.collection("users").whereEqualTo("role", "manager").limit(100);
+    }
+
     public Query inbox(String collection) {
         if (!Arrays.asList("users", "conversations", "groups").contains(collection))
             throw new IllegalArgumentException("Invalid section");

@@ -1,9 +1,79 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="20dp">
-    <Button android:id="@+id/back" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/back_events" />
-    <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="20sp" />
-    <TextView android:id="@+id/error" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" />
-    <ListView android:id="@+id/messages" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
-    <CheckBox android:id="@+id/announcement" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/post_announcement" />
-    <EditText android:id="@+id/message" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:maxLength="2000" android:inputType="textMultiLine|textCapSentences" android:hint="@string/message_hint" />
-    <Button android:id="@+id/send" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/send_message" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/canvas"
+    android:orientation="vertical"
+    android:focusableInTouchMode="true">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:paddingStart="8dp" android:paddingEnd="20dp"
+        android:paddingTop="8dp" android:paddingBottom="8dp">
+        <ImageButton android:id="@+id/back" style="@style/CommunicationBack" android:contentDescription="@string/communication_back" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView style="@style/CommunicationBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/subtitle"   />
+            <TextView style="@style/CommunicationTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/title" android:accessibilityHeading="true" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ListView
+            android:id="@+id/messages"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
+            android:paddingTop="8dp"
+            android:stackFromBottom="true"
+            android:transcriptMode="normal"
+            android:divider="@android:color/transparent"
+            android:dividerHeight="6dp" />
+
+        <LinearLayout android:id="@+id/message_state" style="@style/CommunicationCard"
+            android:layout_gravity="center" android:layout_margin="24dp">
+            <TextView style="@style/CommunicationBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/status" android:gravity="center" android:accessibilityLiveRegion="polite" />
+            <Button android:id="@+id/retry" style="@style/CommunicationAction" android:text="@string/communication_retry" android:visibility="gone" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@android:color/white"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
+
+        <TextView style="@style/CommunicationBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/error" android:textColor="@color/rose" android:visibility="gone" android:accessibilityLiveRegion="polite" />
+
+        <CheckBox
+            android:id="@+id/announcement"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/post_announcement" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="bottom">
+
+            <EditText
+                android:id="@+id/message"
+                style="@style/CommunicationField"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_marginTop="0dp"
+                android:maxLength="2000"
+                android:maxLines="4"
+                android:inputType="textMultiLine|textCapSentences"
+                android:hint="@string/chat_type" />
+
+            <Button android:id="@+id/send" style="@style/CommunicationPrimary" android:text="@string/send_message" android:layout_width="wrap_content" android:layout_marginStart="8dp" />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

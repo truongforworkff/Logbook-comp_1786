@@ -22,18 +22,25 @@ public final class LoginActivity extends AppCompatActivity {
         super.onCreate(state);
         binding = AccountLoginScreenBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        com.comp1786.room.shared.ui.AppUi.applySafeInsets(binding.getRoot());
         binding.signIn.setOnClickListener(v -> signIn());
+        binding.password.setOnEditorActionListener((view, action, event) -> {
+            if (action != android.view.inputmethod.EditorInfo.IME_ACTION_DONE) return false;
+            signIn();
+            return true;
+        });
         if (FirebaseAuth.getInstance().getCurrentUser() != null) verifyRole();
     }
 
     private void signIn() {
+        if (!binding.signIn.isEnabled()) return;
         String email = binding.email.getText().toString().trim();
         String password = binding.password.getText().toString();
         if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches() || password.isEmpty()) {
             fail();
             return;
         }
-        binding.signIn.setEnabled(false);
+        progress(R.string.admin_signing_in);
         FirebaseAuth.getInstance()
                 .signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener(
@@ -47,7 +54,7 @@ public final class LoginActivity extends AppCompatActivity {
     }
 
     private void verifyRole() {
-        binding.signIn.setEnabled(false);
+        progress(R.string.admin_checking_access);
         var user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
             fail();
@@ -74,8 +81,20 @@ public final class LoginActivity extends AppCompatActivity {
                         });
     }
 
+    private void progress(int label) {
+        binding.error.setVisibility(android.view.View.GONE);
+        binding.signIn.setText(label);
+        binding.signIn.setEnabled(false);
+        binding.email.setEnabled(false);
+        binding.password.setEnabled(false);
+    }
+
     private void fail() {
         binding.error.setText(R.string.account_login_error);
+        binding.error.setVisibility(android.view.View.VISIBLE);
+        binding.signIn.setText(R.string.admin_sign_in);
         binding.signIn.setEnabled(true);
+        binding.email.setEnabled(true);
+        binding.password.setEnabled(true);
     }
 }

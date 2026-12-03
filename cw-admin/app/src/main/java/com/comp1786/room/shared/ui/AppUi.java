@@ -105,6 +105,16 @@ public final class AppUi {
         notice=null;
     }
     public int dp(int value) { return (int)(value * activity.getResources().getDisplayMetrics().density); }
+    public static void applySafeInsets(View root) {
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            var safe = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+            view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(root);
+    }
+
     public void styleSystemBars(android.view.Window window) {
         window.setStatusBarColor(activity.getColor(R.color.canvas));
         window.setNavigationBarColor(activity.getColor(R.color.canvas));

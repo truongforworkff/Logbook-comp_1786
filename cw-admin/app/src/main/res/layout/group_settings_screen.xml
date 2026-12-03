@@ -1,15 +1,58 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
-        <Button android:id="@+id/back" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/back_events" />
-        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="22sp" />
-        <CheckBox android:id="@+id/enabled" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/group_enabled" />
-        <EditText android:id="@+id/managers" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:hint="@string/group_managers" android:inputType="textMultiLine" />
-        <Button android:id="@+id/save" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/group_save" />
-        <Button android:id="@+id/createLink" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/group_rotate_link" />
-        <TextView android:id="@+id/link" android:layout_width="match_parent" android:layout_height="wrap_content" android:textIsSelectable="true" />
-        <ImageView android:id="@+id/qr" android:layout_width="240dp" android:layout_height="240dp" android:layout_gravity="center_horizontal" android:contentDescription="@string/group_qr" />
-        <Button android:id="@+id/share" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/group_share" />
-        <Button android:id="@+id/chat" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/event_groups" />
-        <TextView android:id="@+id/error" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/canvas">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:paddingStart="8dp" android:paddingEnd="20dp"
+        android:paddingTop="8dp" android:paddingBottom="8dp">
+        <ImageButton android:id="@+id/back" style="@style/CommunicationBack" android:contentDescription="@string/communication_back" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView style="@style/CommunicationBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/subtitle" android:text="@string/group_settings_title"  />
+            <TextView style="@style/CommunicationTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/title" android:accessibilityHeading="true" />
+        </LinearLayout>
     </LinearLayout>
-</ScrollView>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp"
+            android:paddingBottom="20dp">
+
+            <TextView style="@style/CommunicationBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/error" android:layout_marginBottom="8dp" android:accessibilityLiveRegion="polite" />
+            <Button android:id="@+id/retry" style="@style/CommunicationAction" android:text="@string/communication_retry" android:visibility="gone" />
+
+            <LinearLayout style="@style/CommunicationCard">
+                <TextView style="@style/CommunicationBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/group_settings_help" />
+                <androidx.appcompat.widget.SwitchCompat android:id="@+id/enabled"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:minHeight="48dp"
+                    android:text="@string/group_enabled" />
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginTop="8dp" android:layout_marginBottom="14dp"
+                    android:background="@color/stroke" />
+                <TextView style="@style/CommunicationHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/group_managers_title" />
+                <TextView style="@style/CommunicationBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/group_managers_help" android:layout_marginTop="4dp" />
+                <TextView style="@style/CommunicationBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/manager_summary" android:text="@string/group_no_managers" android:layout_marginTop="6dp" />
+                <Button android:id="@+id/choose_managers" style="@style/CommunicationAction" android:text="@string/group_choose_managers"  />
+                <Button android:id="@+id/save" style="@style/CommunicationPrimary" android:text="@string/group_save" android:layout_marginTop="4dp" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/CommunicationCard" android:layout_marginTop="12dp">
+                <TextView style="@style/CommunicationHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/group_invitation_title" />
+                <TextView style="@style/CommunicationBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/invitation_hint" android:layout_marginTop="4dp" />
+                <LinearLayout android:id="@+id/invitation" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <ImageView android:id="@+id/qr" android:layout_width="match_parent" android:layout_height="180dp"
+                        android:layout_marginTop="8dp" android:scaleType="fitCenter" android:contentDescription="@string/group_qr" />
+                    <TextView style="@style/CommunicationBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/link" android:textIsSelectable="true" android:layout_marginTop="8dp" />
+                    <Button android:id="@+id/share" style="@style/CommunicationPrimary" android:text="@string/group_share" android:layout_marginTop="8dp" />
+                </LinearLayout>
+                <Button android:id="@+id/create_link" style="@style/CommunicationAction" android:text="@string/group_invitation_create" android:layout_marginTop="6dp" />
+            </LinearLayout>
+
+            <Button android:id="@+id/chat" style="@style/CommunicationAction" android:text="@string/group_open_chat" android:layout_marginTop="8dp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
