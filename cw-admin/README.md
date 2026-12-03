@@ -10,7 +10,7 @@ Xem [bản đồ thư mục và luồng từng chức năng](CODE_MAP.md). UI n�
 ## Clone và chạy
 
 ```sh
-git clone --branch CW --single-branch https://github.com/truongforworkff/Logbook-comp_1786.git
+git clone --branch main --single-branch https://github.com/truongforworkff/Logbook-comp_1786.git
 ```
 
 Mở thư mục **cw-admin** bằng Android Studio, không mở logbook. Dùng JDK 17, SDK platform 36 và emulator/điện thoại Android 7.0 (API 24) trở lên. Android Studio tự tạo local.properties theo SDK trên máy bạn. Chọn module app và Run.
@@ -72,7 +72,7 @@ Database v4 nâng cấp giữ nguyên event/session. Dữ liệu cũ mặc đị
 
 ## Firebase Spark
 
-Đã cấu hình project eventa-coursework-fpt, SDK Firestore và Google Services plugin. SQLite vẫn là nguồn dữ liệu. Tab Đồng bộ có nút **Tải danh mục từ Firebase** và **Gửi thay đổi lên Firebase**. Cài mới với SQLite trống sẽ tự tải danh mục khi có mạng, kể cả khi chưa cấu hình khóa gửi. Bản Admin dùng cấu hình kết nối riêng trong sync.properties hoặc EVENTA_SYNC_WRITE_KEY; cấu hình không đưa lên Git. Bản 01/12/2026 dùng Firebase Authentication và role admin; không đăng nhập ngầm. WorkManager ghi nhận/sửa/xóa và gửi lại khi có mạng. Migration v5 giữ dữ liệu và ID yêu thích cũ. Xem [thiết lập và kiểm tra kết nối](../cloud/firebase/README.md).
+Đã cấu hình project eventa-coursework-fpt, SDK Firestore và Google Services plugin. SQLite vẫn là nguồn dữ liệu. Tab Đồng bộ có nút **Tải danh mục từ Firebase** và **Gửi thay đổi lên Firebase**. Cài mới với SQLite trống sẽ tự tải danh mục khi có mạng, kể cả khi chưa cấu hình khóa gửi. Bản Admin dùng cấu hình kết nối riêng trong sync.properties hoặc EVENTA_SYNC_WRITE_KEY; cấu hình không đưa lên Git. Bản 01/12/2026 dùng Firebase Authentication và role admin; không đăng nhập ngầm. WorkManager ghi nhận/sửa/xóa và gửi lại khi có mạng. Room dùng `events.db` schema 8, có chuỗi migration 1–8 để giữ dữ liệu và ID cũ. Xem [thiết lập và kiểm tra kết nối](../cloud/firebase/README.md).
 
 ### Đồng bộ tự động
 
