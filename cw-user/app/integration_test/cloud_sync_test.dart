@@ -82,6 +82,21 @@ Future<void> until(WidgetTester tester, bool Function() condition) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> openCard(WidgetTester tester, Finder card) async {
+  await tester.scrollUntilVisible(
+    card,
+    160,
+    scrollable: find.byType(Scrollable).first,
+  );
+  // A lazy list can build cards whose centre is still outside the viewport.
+  // Centre the actual target before tapping, then require a successful hit.
+  await Scrollable.ensureVisible(tester.element(card), alignment: 0.5);
+  await tester.pumpAndSettle();
+  expect(card.hitTestable(), findsOneWidget);
+  await tester.tap(card);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets(
@@ -130,13 +145,8 @@ void main() {
           tester,
           () => controller.error.isEmpty && !controller.fromCache,
         );
-        await tester.scrollUntilVisible(
-          find.byKey(Key('event-$id')),
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.tap(find.byKey(Key('event-$id')));
-        await tester.pumpAndSettle();
+        await openCard(tester, find.byKey(Key('event-$id')));
+        expect(find.byKey(Key('event-details-$id')), findsOneWidget);
         first['name'] = 'Updated from live Firestore';
         await publish(events);
         await until(
@@ -160,13 +170,7 @@ void main() {
               'Changed while offline',
         );
         final sessionId = (first['sessions'] as List).first['id'] as String;
-        await tester.scrollUntilVisible(
-          find.byKey(Key('session-$sessionId')),
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.tap(find.byKey(Key('session-$sessionId')));
-        await tester.pumpAndSettle();
+        await openCard(tester, find.byKey(Key('session-$sessionId')));
         expect(find.byKey(const Key('session-title')), findsOneWidget);
         first['sessions'] = [];
         await publish(events);
