@@ -164,7 +164,7 @@ public class SessionScreenTest {
             long deadline = android.os.SystemClock.uptimeMillis() + 10000;
             boolean[] ready = {false};
             while (!ready[0] && android.os.SystemClock.uptimeMillis() < deadline) {
-                test.runOnMainSync(() -> ready[0] = "1 session".contentEquals(
+                test.runOnMainSync(() -> ready[0] = list.getString(R.string.session_count, 1).contentEquals(
                         ((android.widget.TextView) list.findViewById(R.id.count)).getText())
                         && ((androidx.recyclerview.widget.RecyclerView) list.findViewById(R.id.list)).getChildCount() > 0);
                 if (!ready[0]) Thread.sleep(50);
@@ -172,12 +172,12 @@ public class SessionScreenTest {
             assertTrue("Only the selected event's session appears", ready[0]);
             screenshot(test, "11-event-sessions.png");
             test.runOnMainSync(() -> ((EditText) list.findViewById(R.id.query)).setText("OPTIONAL"));
-            awaitSessionCount(test, list, "1 / 1 session");
+            awaitSessionCount(test, list, list.getString(R.string.session_search_count, 1, 1));
             test.runOnMainSync(() -> ((EditText) list.findViewById(R.id.query)).setText("No match%"));
-            awaitSessionCount(test, list, "0 / 1 session");
+            awaitSessionCount(test, list, list.getString(R.string.session_search_count, 0, 1));
             screenshot(test, "18-session-no-search-result.png");
             test.runOnMainSync(() -> list.findViewById(R.id.clearQuery).performClick());
-            awaitSessionCount(test, list, "1 session");
+            awaitSessionCount(test, list, list.getString(R.string.session_count, 1));
             verifyReadOnlyDetails(test, list);
         } finally { test.runOnMainSync(list::finish); }
     }
