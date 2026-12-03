@@ -1,7 +1,7 @@
 name: CW User Flutter
 on:
   push:
-    branches: [CW]
+    branches: [CW, 'eventa/**']
     paths: ['cw-user/app/**', '.github/workflows/cw-user.yml']
   workflow_dispatch:
 concurrency:

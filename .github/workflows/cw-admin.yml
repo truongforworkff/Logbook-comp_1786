@@ -1,7 +1,7 @@
 name: CW Admin
 on:
   push:
-    branches: [CW]
+    branches: [CW, 'eventa/**']
     paths: ['cw-admin/**', 'cloud/firebase/**', '.github/workflows/cw-admin.yml']
   workflow_dispatch:
 permissions:
